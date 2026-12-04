@@ -5,8 +5,8 @@ export const SetupSwagger = async (app: INestApplication): Promise<void> => {
     const { DocumentBuilder, SwaggerModule } = await import('@nestjs/swagger');
 
     const config = new DocumentBuilder()
-        .setTitle('Inventory Management API')
-        .setDescription('SaaS Based Inventory Management System')
+        .setTitle('Social Welfare Membership Management System API')
+        .setDescription('Social Welfare Membership Management System')
         .setVersion('1.0')
         .addBearerAuth()
         .build();
