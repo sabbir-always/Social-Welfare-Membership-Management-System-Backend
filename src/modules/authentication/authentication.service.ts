@@ -1,20 +1,52 @@
 import { AuthenticationQueryDto, ChangePasswordDto, CreateAuthenticationDto, LoginDto, UpdateAuthenticationDto } from './authentication.dto.js';
-import { HttpException, Injectable, InternalServerErrorException } from '@nestjs/common';
-import { MongooseExceptionError } from '../../common/constants/common.constants.js';
+import { CreateFormattedDateOnly, CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/common.constants.js';
+import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { Authentication, AuthenticationDocument } from './authentication.schema.js';
 import { InjectModel } from '@nestjs/mongoose';
+import { isObjectIdOrHexString, Model, QueryFilter } from 'mongoose';
 import { JwtService } from '@nestjs/jwt';
-import { Model } from 'mongoose';
 
 @Injectable()
 export class AuthenticationService {
     constructor(
-        @InjectModel(Authentication.name) private readonly authModel: Model<AuthenticationDocument>,
+        @InjectModel(Authentication.name) private readonly AuthenticationModel: Model<AuthenticationDocument>,
         private readonly jwtService: JwtService,
     ) { }
 
     async create(payload: CreateAuthenticationDto) {
         try {
+            const [findExistsEmail, findExistsPhone, isAdminExists] = await Promise.all([
+                this.AuthenticationModel.exists({ email: { $regex: `^${CreateSearchRegex(payload.email)}$`, $options: 'i' } }),
+                this.AuthenticationModel.exists({ phone: { $regex: `^${CreateSearchRegex(payload.phone)}$`, $options: 'i' } }),
+                this.AuthenticationModel.exists({ role: 'superadmin' })
+            ])
+
+            if (findExistsEmail) throw new ConflictException('Email already exists');
+            if (findExistsPhone) throw new ConflictException('Phone already exists');
+
+            if (payload.password !== payload.confirm_password) {
+                throw new BadRequestException('Confirm password does not match password');
+            }
+
+            const response = await this.AuthenticationModel.create({
+                date_and_time: payload.date_and_time ?? null,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                first_name: payload.first_name,
+                last_name: payload.last_name,
+                email: payload.email,
+                phone: payload.phone,
+                password: payload.password,
+                role: !isAdminExists ? "superadmin" : "anonymous",
+                status: !isAdminExists ? "active" : "inactive"
+            });
+
+            if (response) {
+                return {
+                    success: true,
+                    message: !isAdminExists ? "Superadmin Created Success" : "Users Created Success",
+                    payload: response
+                }
+            }
 
         } catch (error: any) {
             if (error instanceof HttpException) throw error;
@@ -24,16 +56,50 @@ export class AuthenticationService {
     }
 
     async show(query: AuthenticationQueryDto) {
+        const { limit, page, search, role, status } = query;
+        const filter: QueryFilter<AuthenticationDocument> = {};
         try {
+            if (search) {
+                filter.$or = [
+                    { $expr: { $regexMatch: { input: { $concat: ['$first_name', ' ', '$last_name'] }, regex: CreateSearchRegex(search), options: 'i' } } },
+                    { email: { $regex: CreateSearchRegex(search), $options: 'i' } },
+                    { phone: { $regex: CreateSearchRegex(search), $options: 'i' } }];
+            }
+            if (status && ["active", "inactive"].includes(status)) { filter.status = status };
+            if (role && ["superadmin", "admin", "agent", "anonymous"].includes(role)) { filter.role = role };
 
+            const [response, count] = await Promise.all([
+                this.AuthenticationModel.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean().exec(),
+                this.AuthenticationModel.countDocuments(filter)
+            ]);
+
+            if (response) {
+                return {
+                    success: response.length > 0 ? true : false,
+                    message: response.length > 0 ? "Users Fetched Success" : "Users Not Found",
+                    pagination: CreatePagination(page, limit, count),
+                    payload: response
+                }
+            }
         } catch (error: any) {
             if (error instanceof HttpException) throw error;
             throw new InternalServerErrorException(error.message ?? "Internal Server Error");
         }
-    }
+    };
 
     async read(id: string) {
         try {
+            if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Users ID');
+            const response = await this.AuthenticationModel.findById(id).lean().exec();
+            if (!response) throw new NotFoundException('Users Not Found By ID');
+
+            if (response) {
+                return {
+                    success: true,
+                    message: "Users Fetched Success",
+                    payload: response
+                }
+            }
 
         } catch (error: any) {
             if (error instanceof HttpException) throw error;
@@ -43,6 +109,36 @@ export class AuthenticationService {
 
     async update(id: string, payload: UpdateAuthenticationDto) {
         try {
+            if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Users ID');
+            const [findUserById, findExistsEmail, findExistsPhone] = await Promise.all([
+                this.AuthenticationModel.findById(id).lean().exec(),
+                payload.email ? this.AuthenticationModel.exists({ email: { $regex: `^${CreateSearchRegex(payload.email)}$`, $options: 'i' }, _id: { $ne: id } }) : null,
+                payload.phone ? this.AuthenticationModel.exists({ phone: { $regex: `^${CreateSearchRegex(payload.phone)}$`, $options: 'i' }, _id: { $ne: id } }) : null
+            ]);
+
+            if (!findUserById) throw new NotFoundException('Users Not Found By ID');
+            if (findUserById.role === "superadmin") throw new ForbiddenException('Superadmin cannot be updated.');
+            if (findExistsEmail) throw new ConflictException('Email Already Exists');
+            if (findExistsPhone) throw new ConflictException('Phone Already Exists');
+
+            const response = await this.AuthenticationModel.findByIdAndUpdate(id, {
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
+                first_name: payload.first_name,
+                last_name: payload.last_name,
+                email: payload.email,
+                phone: payload.phone,
+                role: payload.role,
+                status: payload.status
+            }, { new: true, runValidators: true });
+
+            if (response) {
+                return {
+                    success: true,
+                    message: "Users Updated Success",
+                    payload: response
+                }
+            }
 
         } catch (error: any) {
             if (error instanceof HttpException) throw error;
@@ -53,7 +149,19 @@ export class AuthenticationService {
 
     async remove(id: string) {
         try {
+            if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Users ID');
+            const findUserById = await this.AuthenticationModel.findById(id).lean().exec();
+            if (!findUserById) throw new NotFoundException('Users Not Found By ID');
+            if (findUserById.status === "active") throw new ForbiddenException('Active users cannot be deleted. Please inactivate the user before deleting.');
+            if (findUserById.role === "superadmin") throw new ForbiddenException('Superadmin role cannot be deleted.');
+            const response = await this.AuthenticationModel.findByIdAndDelete(id).lean().exec();
 
+            if (response) {
+                return {
+                    success: true,
+                    message: "Users Deleted Success"
+                }
+            }
         } catch (error: any) {
             if (error instanceof HttpException) throw error;
             throw new InternalServerErrorException(error.message ?? "Internal Server Error");

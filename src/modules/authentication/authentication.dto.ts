@@ -1,6 +1,6 @@
 import { PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsDateString, IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class PaginationDto {
     @IsOptional() @Type(() => Number) @IsInt() @Min(1)
@@ -11,6 +11,9 @@ export class PaginationDto {
 }
 
 export class CreateAuthenticationDto {
+    @IsNotEmpty() @IsDateString()
+    date_and_time: string;
+
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString() @IsNotEmpty() @MinLength(2) @MaxLength(30)
     first_name: string;
@@ -30,6 +33,9 @@ export class CreateAuthenticationDto {
 
     @IsString() @IsNotEmpty() @MinLength(6)
     password: string;
+
+    @IsString() @IsNotEmpty() @MinLength(6)
+    confirm_password: string;
 }
 
 export class UpdateAuthenticationDto extends PartialType(CreateAuthenticationDto) {
@@ -60,13 +66,13 @@ export class LoginDto {
 export class AuthenticationQueryDto extends PaginationDto {
     @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
     @IsOptional() @IsString() @MaxLength(100)
-    search: string;
+    search?: string;
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsIn(['superadmin', 'admin', 'agent', 'anonymous'])
-    role: 'superadmin' | 'admin' | 'agent' | 'anonymous';
+    role?: 'superadmin' | 'admin' | 'agent' | 'anonymous';
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsIn(['active', 'inactive'])
-    status: 'active' | 'inactive';
+    status?: 'active' | 'inactive';
 }

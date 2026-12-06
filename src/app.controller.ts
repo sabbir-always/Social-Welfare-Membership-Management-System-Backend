@@ -7,6 +7,6 @@ import { SkipThrottle } from '@nestjs/throttler';
 export class AppController {
   constructor(private readonly appService: AppService) { }
 
-  @SkipThrottle() @Get() @PublicRoute()
+  @Get() @PublicRoute() @SkipThrottle()
   getHello(): string { return this.appService.getHello() }
 }

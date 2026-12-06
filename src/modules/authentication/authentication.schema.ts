@@ -5,8 +5,8 @@ export type AuthenticationDocument = HydratedDocument<Authentication>;
 
 @Schema({ timestamps: true })
 export class Authentication {
-    @Prop({ type: Date, default: Date.now })
-    date_and_time: Date;
+    @Prop({ type: Date, default: null })
+    date_and_time: Date | null;
 
     @Prop({ type: String, default: null })
     date_and_time_formatted: string | null;
@@ -25,6 +25,9 @@ export class Authentication {
 
     @Prop({ type: String, required: true, select: false, minlength: 6, set: (value: string) => bcrypt.hashSync(value, bcrypt.genSaltSync(10)) })
     password: string;
+
+    @Prop({ type: Date, default: null })
+    password_changed_time: Date | null;
 
     @Prop({ type: [{ _id: false, provider: { type: String, enum: ['google', 'facebook', 'github'] }, provider_id: { type: String } }], default: [] })
     providers: {
