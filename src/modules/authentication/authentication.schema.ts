@@ -26,6 +26,12 @@ export class Authentication {
     @Prop({ type: String, required: true, select: false, minlength: 6, set: (value: string) => bcrypt.hashSync(value, bcrypt.genSaltSync(10)) })
     password: string;
 
+    @Prop({ type: [{ _id: false, provider: { type: String, enum: ['google', 'facebook', 'github'] }, provider_id: { type: String } }], default: [] })
+    providers: {
+        provider_id: string;
+        provider: 'google' | 'facebook' | 'github';
+    }[];
+
     @Prop({ type: String, enum: ['superadmin', 'admin', 'agent', 'anonymous'], default: 'anonymous' })
     role: 'superadmin' | 'admin' | 'agent' | 'anonymous';
 

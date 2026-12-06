@@ -41,10 +41,10 @@ export class UpdateAuthenticationDto extends PartialType(CreateAuthenticationDto
 }
 
 export class ChangePasswordDto {
-    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(50)
+    @IsString() @IsNotEmpty() @MinLength(6)
     old_password: string;
 
-    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(50)
+    @IsString() @IsNotEmpty() @MinLength(6)
     new_password: string;
 }
 
@@ -53,7 +53,7 @@ export class LoginDto {
     @IsEmail() @IsNotEmpty() @MinLength(3) @MaxLength(50)
     email: string;
 
-    @IsString() @IsNotEmpty() @MinLength(1) @MaxLength(50)
+    @IsString() @IsNotEmpty() @MinLength(1)
     password: string;
 }
 

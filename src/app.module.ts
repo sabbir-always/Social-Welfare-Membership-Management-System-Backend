@@ -1,5 +1,5 @@
 import dns from 'node:dns';
-dns.setServers(['8.8.8.8', '1.1.1.1']);
+if (process.env.NODE_ENV !== 'production') dns.setServers(['8.8.8.8', '1.1.1.1']);
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
@@ -10,7 +10,6 @@ import { AppService } from './app.service.js';
 import { MembersModule } from './modules/members/members.module.js';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { AuthenticationModule } from './modules/authentication/authentication.module.js';
-
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
