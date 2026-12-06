@@ -6,8 +6,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
-import { UsersModule } from './modules/users/users.module.js';
 import { MembersModule } from './modules/members/members.module.js';
+import { AuthenticationModule } from './modules/authentication/authentication.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -15,7 +15,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     MongooseModule.forRootAsync({ useFactory: () => ({ uri: process.env.MONGODB_URI as string }) }),
-    UsersModule, MembersModule,
+    AuthenticationModule, MembersModule,
   ],
   controllers: [AppController],
   providers: [AppService],

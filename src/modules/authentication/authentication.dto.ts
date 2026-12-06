@@ -1,0 +1,70 @@
+import { Transform, Type } from 'class-transformer';
+import { IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, min, Min, MinLength } from 'class-validator';
+
+export class PaginationDto {
+    @IsOptional() @Type(() => Number) @IsInt() @Min(1)
+    page: number = 1;
+
+    @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100)
+    limit: number = 10;
+}
+
+export class CreateAuthenticationDto {
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+    @IsString() @IsNotEmpty() @MinLength(2) @MaxLength(30)
+    first_name: string;
+
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+    @IsString() @IsNotEmpty() @MinLength(2) @MaxLength(30)
+    last_name: string;
+
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+    @IsEmail() @IsNotEmpty() @MinLength(3) @MaxLength(50)
+    email: string;
+
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+    @IsString() @IsNotEmpty() @MinLength(11) @MaxLength(11)
+    @Matches(/^01[3-9]\d{8}$/, { message: 'Invalid Bangladeshi Phone Number' })
+    phone: string;
+
+    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(50)
+    password: string;
+}
+
+export class UpdateAuthenticationDto extends CreateAuthenticationDto {
+    @IsOptional() @IsIn(['superadmin', 'admin', 'agent', 'anonymous'])
+    role: 'superadmin' | 'admin' | 'agent' | 'anonymous';
+
+    @IsOptional() @IsIn(['active', 'inactive'])
+    status: 'active' | 'inactive';
+}
+
+export class ChangePasswordDto {
+    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(50)
+    old_password: string;
+
+    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(50)
+    new_password: string;
+}
+
+export class LoginDto {
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+    @IsEmail() @IsNotEmpty() @MinLength(3) @MaxLength(50)
+    email: string;
+
+    @IsString() @IsNotEmpty() @MinLength(1) @MaxLength(50)
+    password: string;
+}
+
+export class AuthenticationQueryDto extends PaginationDto {
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+    @IsOptional() @IsString() @MaxLength(100)
+    search: string;
+
+    @IsOptional() @IsIn(['superadmin', 'admin', 'agent', 'anonymous'])
+    role: 'superadmin' | 'admin' | 'agent' | 'anonymous';
+
+    @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+    @IsOptional() @IsIn(['active', 'inactive'])
+    status: 'active' | 'inactive';
+}
