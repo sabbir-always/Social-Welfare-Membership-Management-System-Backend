@@ -1,11 +1,16 @@
-import { ConflictException } from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 
-export const MongooseExceptionError = (error: any): void => {
+export function MongooseExceptionError(error: any): never {
     if (error?.code === 11000) {
         const field = Object.keys(error.keyValue ?? {})[0] ?? 'Field';
-        throw new ConflictException(`${field} already exists`);
+        throw new ConflictException(`${field} Already Exists`);
     }
-};
+    if (error?.name === 'ValidationError') {
+        const first = Object.values(error.errors ?? {})[0] as { message?: string } | undefined;
+        throw new BadRequestException(first?.message ?? 'Validation Failed');
+    }
+    throw error;
+}
 
 export const CreatePagination = (page: number, limit: number, count: number) => {
     return {

@@ -1,3 +1,4 @@
+import { PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, min, Min, MinLength } from 'class-validator';
 
@@ -27,11 +28,11 @@ export class CreateAuthenticationDto {
     @Matches(/^01[3-9]\d{8}$/, { message: 'Invalid Bangladeshi Phone Number' })
     phone: string;
 
-    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(50)
+    @IsString() @IsNotEmpty() @MinLength(6)
     password: string;
 }
 
-export class UpdateAuthenticationDto extends CreateAuthenticationDto {
+export class UpdateAuthenticationDto extends PartialType(CreateAuthenticationDto) {
     @IsOptional() @IsIn(['superadmin', 'admin', 'agent', 'anonymous'])
     role: 'superadmin' | 'admin' | 'agent' | 'anonymous';
 
@@ -57,10 +58,11 @@ export class LoginDto {
 }
 
 export class AuthenticationQueryDto extends PaginationDto {
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+    @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
     @IsOptional() @IsString() @MaxLength(100)
     search: string;
 
+    @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsIn(['superadmin', 'admin', 'agent', 'anonymous'])
     role: 'superadmin' | 'admin' | 'agent' | 'anonymous';
 

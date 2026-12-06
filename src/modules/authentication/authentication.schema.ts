@@ -17,13 +17,13 @@ export class Authentication {
     @Prop({ type: String, required: true, trim: true, minlength: 2, maxlength: 30 })
     last_name: string;
 
-    @Prop({ type: String, required: true, trim: true, lowercase: true, minlength: 3, maxlength: 50 })
+    @Prop({ type: String, required: true, unique: true, trim: true, lowercase: true, minlength: 3, maxlength: 50 })
     email: string;
 
-    @Prop({ type: String, required: true, trim: true, minlength: 11, maxlength: 11 })
+    @Prop({ type: String, required: true, unique: true, trim: true, minlength: 11, maxlength: 11 })
     phone: string;
 
-    @Prop({ type: String, required: true, select: false, minlength: 6, maxlength: 50, set: (value: string) => bcrypt.hashSync(value, bcrypt.genSaltSync(10)) })
+    @Prop({ type: String, required: true, select: false, minlength: 6, set: (value: string) => bcrypt.hashSync(value, bcrypt.genSaltSync(10)) })
     password: string;
 
     @Prop({ type: String, enum: ['superadmin', 'admin', 'agent', 'anonymous'], default: 'anonymous' })
