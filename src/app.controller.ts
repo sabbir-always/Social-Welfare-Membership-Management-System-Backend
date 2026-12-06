@@ -1,3 +1,4 @@
+import { PublicRoute } from './common/decorators/public.decorator.js';
 import { Controller, Get } from '@nestjs/common';
 import { AppService } from './app.service.js';
 import { SkipThrottle } from '@nestjs/throttler';
@@ -6,9 +7,6 @@ import { SkipThrottle } from '@nestjs/throttler';
 export class AppController {
   constructor(private readonly appService: AppService) { }
 
-  @SkipThrottle()
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
-  }
+  @SkipThrottle() @Get() @PublicRoute()
+  getHello(): string { return this.appService.getHello() }
 }
