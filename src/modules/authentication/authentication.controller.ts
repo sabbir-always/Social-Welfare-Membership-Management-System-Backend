@@ -12,6 +12,16 @@ import { Throttle } from '@nestjs/throttler';
 export class AuthenticationController {
     constructor(private readonly Authentication: AuthenticationService) { }
 
+    @Post('signin') @PublicRoute() @Throttle({ default: { limit: 5, ttl: 60000 } })
+    signin(@Body() payload: SigninDto) {
+        return this.Authentication.signin(payload);
+    }
+
+    @Patch('change-password')
+    changePassword(@Req() req: { user: { _id: string } }, @Body() payload: ChangePasswordDto) {
+        return this.Authentication.changePassword(req.user._id, payload);
+    }
+
     @Post() @Roles('superadmin')
     create(@Body() payload: CreateAuthenticationDto) {
         return this.Authentication.create(payload);
@@ -35,15 +45,5 @@ export class AuthenticationController {
     @Delete(':id') @Roles('superadmin')
     remove(@Param('id', MongooseObjectIdPipe) id: string) {
         return this.Authentication.remove(id);
-    }
-
-    @Post('signin') @PublicRoute() @Throttle({ default: { limit: 5, ttl: 60000 } })
-    signin(@Body() payload: SigninDto) {
-        return this.Authentication.signin(payload)
-    }
-
-    @Patch('change-password') @Roles('superadmin')
-    changePassword(@Req() req: any, @Body() payload: ChangePasswordDto) {
-        return this.Authentication.changePassword(req.user._id, payload)
     }
 }

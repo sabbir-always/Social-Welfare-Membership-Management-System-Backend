@@ -36,15 +36,13 @@ export class AuthenticationService {
                 last_name: payload.last_name,
                 email: payload.email,
                 phone: payload.phone,
-                password: payload.password,
-                role: !isAdminExists ? "superadmin" : "anonymous",
-                status: !isAdminExists ? "active" : "inactive"
+                password: payload.password
             });
 
             if (response) {
                 return {
                     success: true,
-                    message: !isAdminExists ? "Superadmin Created Success" : "Users Created Success",
+                    message: "Users Created Success",
                     payload: response
                 }
             }
@@ -119,6 +117,7 @@ export class AuthenticationService {
 
             if (!findUserById) throw new NotFoundException('Users Not Found By ID');
             if (findUserById.role === "superadmin") throw new ForbiddenException('Superadmin cannot be updated.');
+            if (payload.role === 'superadmin') throw new ForbiddenException('Cannot assign superadmin role');
             if (findExistsEmail) throw new ConflictException('Email Already Exists');
             if (findExistsPhone) throw new ConflictException('Phone Already Exists');
 
@@ -153,8 +152,8 @@ export class AuthenticationService {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Users ID');
             const findUserById = await this.AuthenticationModel.findById(id).lean().exec();
             if (!findUserById) throw new NotFoundException('Users Not Found By ID');
-            if (findUserById.status === "active") throw new ForbiddenException('Active users cannot be deleted. Please inactivate the user before deleting.');
             if (findUserById.role === "superadmin") throw new ForbiddenException('Superadmin role cannot be deleted.');
+            if (findUserById.status === "active") throw new ForbiddenException('Active users cannot be deleted. Please inactivate the user before deleting.');
             const response = await this.AuthenticationModel.findByIdAndDelete(id).lean().exec();
 
             if (response) {
@@ -195,6 +194,26 @@ export class AuthenticationService {
 
     async changePassword(id: string, payload: ChangePasswordDto) {
         try {
+            if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Users ID');
+            const findUserById = await this.AuthenticationModel.findById(id).select('+password').lean().exec();
+            if (!findUserById) throw new NotFoundException('Users Not Found By ID');
+
+            const isPasswordMatch = await bcrypt.compare(payload.old_password, findUserById.password);
+            if (!isPasswordMatch) throw new BadRequestException('Password is incorrect');
+            if (payload.old_password === payload.new_password) throw new BadRequestException('New password must be different');
+
+            const response = await this.AuthenticationModel.findByIdAndUpdate(id, {
+                password: payload.new_password,
+                password_changed_time: new Date()
+            }, { new: true, runValidators: true });
+
+            if (response) {
+                return {
+                    success: true,
+                    message: "Password Updated Success",
+                    payload: response
+                }
+            }
 
         } catch (error: any) {
             if (error instanceof HttpException) throw error;

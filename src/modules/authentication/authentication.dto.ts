@@ -1,4 +1,4 @@
-import { PartialType } from '@nestjs/swagger';
+import { OmitType, PartialType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsDateString, IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 
@@ -31,14 +31,14 @@ export class CreateAuthenticationDto {
     @Matches(/^01[3-9]\d{8}$/, { message: 'Invalid Bangladeshi Phone Number' })
     phone: string;
 
-    @IsString() @IsNotEmpty() @MinLength(6)
+    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(72)
     password: string;
 
-    @IsString() @IsNotEmpty() @MinLength(6)
+    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(72)
     confirm_password: string;
 }
 
-export class UpdateAuthenticationDto extends PartialType(CreateAuthenticationDto) {
+export class UpdateAuthenticationDto extends PartialType(OmitType(CreateAuthenticationDto, ['password', 'confirm_password'] as const)) {
     @IsOptional() @IsIn(['superadmin', 'admin', 'agent', 'anonymous'])
     role: 'superadmin' | 'admin' | 'agent' | 'anonymous';
 
@@ -47,16 +47,16 @@ export class UpdateAuthenticationDto extends PartialType(CreateAuthenticationDto
 }
 
 export class ChangePasswordDto {
-    @IsString() @IsNotEmpty() @MinLength(6)
+    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(75)
     old_password: string;
 
-    @IsString() @IsNotEmpty() @MinLength(6)
+    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(50)
     new_password: string;
 }
 
 export class SigninDto {
     @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
-    @IsNotEmpty() @MinLength(1) @MaxLength(50)
+    @IsString() @IsNotEmpty() @MinLength(1) @MaxLength(50)
     users: string;
 
     @IsString() @IsNotEmpty() @MinLength(1)
