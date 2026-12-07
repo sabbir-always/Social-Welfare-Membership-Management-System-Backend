@@ -12,7 +12,7 @@ import { Throttle } from '@nestjs/throttler';
 export class AuthenticationController {
     constructor(private readonly Authentication: AuthenticationService) { }
 
-    @Post() @PublicRoute()
+    @Post() @Roles('superadmin')
     create(@Body() payload: CreateAuthenticationDto) {
         return this.Authentication.create(payload);
     }
@@ -22,17 +22,17 @@ export class AuthenticationController {
         return this.Authentication.show(query);
     }
 
-    @Get(':id') @PublicRoute()
+    @Get(':id') @Roles('superadmin')
     read(@Param('id', MongooseObjectIdPipe) id: string) {
         return this.Authentication.read(id);
     }
 
-    @Put(':id') @PublicRoute()
+    @Put(':id') @Roles('superadmin')
     update(@Param('id', MongooseObjectIdPipe) id: string, @Body() payload: UpdateAuthenticationDto) {
         return this.Authentication.update(id, payload);
     }
 
-    @Delete(':id') @PublicRoute()
+    @Delete(':id') @Roles('superadmin')
     remove(@Param('id', MongooseObjectIdPipe) id: string) {
         return this.Authentication.remove(id);
     }
@@ -42,7 +42,7 @@ export class AuthenticationController {
         return this.Authentication.signin(payload)
     }
 
-    @Patch('change-password')
+    @Patch('change-password') @Roles('superadmin')
     changePassword(@Req() req: any, @Body() payload: ChangePasswordDto) {
         return this.Authentication.changePassword(req.user._id, payload)
     }
