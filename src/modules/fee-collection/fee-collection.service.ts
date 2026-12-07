@@ -1,5 +1,5 @@
 import { CreateFeeCollectionDto, FeeCollectionQueryDto, UpdateFeeCollectionDto } from './fee-collection.dto.js';
-import { HttpException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { ConflictException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { MongooseExceptionError } from '../../common/constants/common.constants.js';
 import { FeeCollection, FeeCollectionDocument } from './fee-collection.schema.js';
 import { Members, MembersDocument } from '../members/members.schema.js';
@@ -15,6 +15,11 @@ export class FeeCollectionService {
 
     async create(payload: CreateFeeCollectionDto) {
         try {
+            const [findMembersById] = await Promise.all([this.MembersModel.findById(payload.members_id).lean().exec()]);
+            if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
+            if (findMembersById.status !== 'approved') throw new ConflictException('Members Is Inactive, Activate It First');
+
+            
 
         } catch (error: any) {
             if (error instanceof HttpException) throw error;
