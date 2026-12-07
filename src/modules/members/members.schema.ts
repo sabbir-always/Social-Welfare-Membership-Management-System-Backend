@@ -22,9 +22,6 @@ export class Members {
     @Prop({ type: String, required: true, unique: true, trim: true, })
     nid_number: string;
 
-    @Prop({ type: Date, default: null })
-    date_of_birth: Date | null;
-
     @Prop({ type: String, enum: ['male', 'female', 'other'], default: null })
     gender: 'male' | 'female' | 'other' | null;
 
