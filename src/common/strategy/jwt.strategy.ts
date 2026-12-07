@@ -18,7 +18,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
             throw new UnauthorizedException('Invalid token');
         }
 
-        const user = await this.AuthModel.findById(payload.sub).select('role status password_changed_at').lean().exec();
+        const user = await this.AuthModel.findById(payload.sub).select('role status password_changed_time').lean().exec();
         if (!user || user.status !== 'active') {
             throw new UnauthorizedException('Invalid or inactive account');
         }

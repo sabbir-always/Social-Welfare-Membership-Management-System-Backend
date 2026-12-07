@@ -1,10 +1,11 @@
-import { AuthenticationQueryDto, ChangePasswordDto, CreateAuthenticationDto, LoginDto, UpdateAuthenticationDto } from './authentication.dto.js';
+import { AuthenticationQueryDto, ChangePasswordDto, CreateAuthenticationDto, SigninDto, UpdateAuthenticationDto } from './authentication.dto.js';
 import { CreateFormattedDateOnly, CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/common.constants.js';
-import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { Authentication, AuthenticationDocument } from './authentication.schema.js';
-import { InjectModel } from '@nestjs/mongoose';
 import { isObjectIdOrHexString, Model, QueryFilter } from 'mongoose';
+import { InjectModel } from '@nestjs/mongoose';
 import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class AuthenticationService {
@@ -168,8 +169,22 @@ export class AuthenticationService {
         }
     }
 
-    async login(payload: LoginDto) {
+    async signin(payload: SigninDto) {
         try {
+            const findByUsers = await this.AuthenticationModel.findOne({ $or: [{ email: payload.users }, { phone: payload.users }] }).select('+password').lean().exec();
+            if (!findByUsers) throw new UnauthorizedException('Invalid Credentials. Please Try Again');
+
+            const isPasswordMatch = await bcrypt.compare(payload.password, findByUsers.password);
+            if (!isPasswordMatch) throw new UnauthorizedException('Invalid Credentials. Please Try Again');
+            if (findByUsers.status !== 'active') throw new ForbiddenException('Your account is inactive. Please contact the administrator.');
+
+            const CREATE_ACCESS_TOKEN = await this.jwtService.signAsync({ sub: String(findByUsers._id) });
+
+            return {
+                success: true,
+                message: "Sign In Success",
+                payload: CREATE_ACCESS_TOKEN
+            }
 
         } catch (error: any) {
             if (error instanceof HttpException) throw error;

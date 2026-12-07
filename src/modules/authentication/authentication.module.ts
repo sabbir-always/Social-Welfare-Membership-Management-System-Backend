@@ -12,7 +12,7 @@ import { ConfigService } from '@nestjs/config';
   imports: [
     PassportModule,
     MongooseModule.forFeature([{ name: Authentication.name, schema: AuthenticationSchema }]),
-    JwtModule.registerAsync({ global: true, inject: [ConfigService], useFactory: (configService: ConfigService) => ({ secret: configService.getOrThrow<string>('JWT_SECRET_ACCESS_TOKEN'), signOptions: { expiresIn: '7d' } }) })],
+    JwtModule.registerAsync({ global: true, inject: [ConfigService], useFactory: (configService: ConfigService) => ({ secret: configService.getOrThrow<string>('JWT_SECRET_ACCESS_TOKEN'), signOptions: { expiresIn: '15m' } }) })],
   controllers: [AuthenticationController],
   providers: [AuthenticationService, JwtStrategy],
 })

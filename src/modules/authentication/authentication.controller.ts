@@ -1,5 +1,5 @@
-import { AuthenticationQueryDto, ChangePasswordDto, CreateAuthenticationDto, LoginDto, UpdateAuthenticationDto } from './authentication.dto.js';
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req } from '@nestjs/common';
+import { AuthenticationQueryDto, ChangePasswordDto, CreateAuthenticationDto, SigninDto, UpdateAuthenticationDto } from './authentication.dto.js';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query, Req } from '@nestjs/common';
 import { MongooseObjectIdPipe } from '../../common/pipes/mongoose-object-id.pipe.js';
 import { PublicRoute } from '../../common/decorators/public.decorator.js';
 import { AuthenticationService } from './authentication.service.js';
@@ -17,7 +17,7 @@ export class AuthenticationController {
         return this.Authentication.create(payload);
     }
 
-    @Get() @PublicRoute()
+    @Get() @Roles('superadmin')
     show(@Query() query: AuthenticationQueryDto) {
         return this.Authentication.show(query);
     }
@@ -37,12 +37,12 @@ export class AuthenticationController {
         return this.Authentication.remove(id);
     }
 
-    @Post('login') @PublicRoute() @Throttle({ default: { limit: 5, ttl: 60000 } })
-    login(@Body() payload: LoginDto) {
-        return this.Authentication.login(payload)
+    @Post('signin') @PublicRoute() @Throttle({ default: { limit: 5, ttl: 60000 } })
+    signin(@Body() payload: SigninDto) {
+        return this.Authentication.signin(payload)
     }
 
-    @Post('change-password')
+    @Patch('change-password')
     changePassword(@Req() req: any, @Body() payload: ChangePasswordDto) {
         return this.Authentication.changePassword(req.user._id, payload)
     }

@@ -54,10 +54,10 @@ export class ChangePasswordDto {
     new_password: string;
 }
 
-export class LoginDto {
+export class SigninDto {
     @Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
-    @IsEmail() @IsNotEmpty() @MinLength(3) @MaxLength(50)
-    email: string;
+    @IsNotEmpty() @MinLength(1) @MaxLength(50)
+    users: string;
 
     @IsString() @IsNotEmpty() @MinLength(1)
     password: string;
