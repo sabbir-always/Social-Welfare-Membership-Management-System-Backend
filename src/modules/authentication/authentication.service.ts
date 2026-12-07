@@ -1,6 +1,6 @@
+import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { AuthenticationQueryDto, ChangePasswordDto, CreateAuthenticationDto, SigninDto, UpdateAuthenticationDto } from './authentication.dto.js';
 import { CreateFormattedDateOnly, CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/common.constants.js';
-import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { Authentication, AuthenticationDocument } from './authentication.schema.js';
 import { isObjectIdOrHexString, Model, QueryFilter } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
@@ -16,10 +16,9 @@ export class AuthenticationService {
 
     async create(payload: CreateAuthenticationDto) {
         try {
-            const [findExistsEmail, findExistsPhone, isAdminExists] = await Promise.all([
+            const [findExistsEmail, findExistsPhone] = await Promise.all([
                 this.AuthenticationModel.exists({ email: { $regex: `^${CreateSearchRegex(payload.email)}$`, $options: 'i' } }),
-                this.AuthenticationModel.exists({ phone: { $regex: `^${CreateSearchRegex(payload.phone)}$`, $options: 'i' } }),
-                this.AuthenticationModel.exists({ role: 'superadmin' })
+                this.AuthenticationModel.exists({ phone: { $regex: `^${CreateSearchRegex(payload.phone)}$`, $options: 'i' } })
             ])
 
             if (findExistsEmail) throw new ConflictException('Email already exists');

@@ -55,7 +55,7 @@ export class Members {
     @Prop({ type: String, enum: ['pending', 'approved', 'rejected', 'inactive'], default: 'pending' })
     status: 'pending' | 'approved' | 'rejected' | 'inactive';
 
-    @Prop({ type: Types.ObjectId, ref: 'Authentication', required: true })
+    @Prop({ type: Types.ObjectId, ref: 'Authentication', default: null })
     created_by: Types.ObjectId;
 }
 

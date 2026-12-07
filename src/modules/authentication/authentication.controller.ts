@@ -4,10 +4,8 @@ import { MongooseObjectIdPipe } from '../../common/pipes/mongoose-object-id.pipe
 import { PublicRoute } from '../../common/decorators/public.decorator.js';
 import { AuthenticationService } from './authentication.service.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
-import { ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 
-@ApiBearerAuth()
 @Controller('authentication')
 export class AuthenticationController {
     constructor(private readonly Authentication: AuthenticationService) { }

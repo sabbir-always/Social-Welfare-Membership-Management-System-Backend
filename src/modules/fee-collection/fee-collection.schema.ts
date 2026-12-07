@@ -26,11 +26,11 @@ export class FeeCollection {
     // @Prop({ type: String, enum: ['pending', 'completed', 'failed', 'refunded'], default: 'pending' })
     // status: 'pending' | 'completed' | 'failed' | 'refunded';
 
-    @Prop({ type: Types.ObjectId, ref: 'Authentication', required: true })
-    collected_by: Types.ObjectId;
-
     @Prop({ type: String, trim: true, maxlength: 500, default: null })
     notes: string | null;
+
+    @Prop({ type: Types.ObjectId, ref: 'Authentication', default: null })
+    collected_by: Types.ObjectId;
 }
 
 export const FeeCollectionSchema = SchemaFactory.createForClass(FeeCollection);
