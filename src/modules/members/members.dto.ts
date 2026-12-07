@@ -21,7 +21,7 @@ export class CreateMembersDto {
     phone: string;
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-    @IsOptional() @IsIn(['male', 'female', 'other'])
+    @IsNotEmpty() @IsIn(['male', 'female', 'other'])
     gender: 'male' | 'female' | 'other';
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))

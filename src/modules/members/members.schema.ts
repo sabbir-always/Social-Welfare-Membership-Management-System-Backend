@@ -22,7 +22,7 @@ export class Members {
     @Prop({ type: String, required: true, unique: true, trim: true, })
     nid_number: string;
 
-    @Prop({ type: String, enum: ['male', 'female', 'other'], default: null })
+    @Prop({ type: String, required: true, enum: ['male', 'female', 'other'] })
     gender: 'male' | 'female' | 'other' | null;
 
     @Prop({ type: String, enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], default: null })
