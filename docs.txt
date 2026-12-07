@@ -1,21 +1,21 @@
-nest g module modules/members-types
-nest g controller modules/members-types --no-spec
-nest g service modules/members-types --no-spec
-nest g class modules/members-types/members-types.dto --no-spec --flat
-nest g class modules/members-types/members-types.schema --no-spec --flat
+nest g module modules/fee-collection
+nest g controller modules/fee-collection --no-spec
+nest g service modules/fee-collection --no-spec
+nest g class modules/fee-collection/fee-collection.dto --no-spec --flat
+nest g class modules/fee-collection/fee-collection.schema --no-spec --flat
 
-nest g guard modules/members-types/members-types --no-spec --flat
-nest g decorator modules/members-types/members-types --no-spec --flat
+nest g guard modules/fee-collection/fee-collection --no-spec --flat
+nest g decorator modules/fee-collection/fee-collection --no-spec --flat
 
 //Optional CLI Command
-nest g class modules/members-types/dto/create-category.dto --no-spec --flat
-nest g class modules/members-types/dto/update-category.dto --no-spec --flat
-nest g class modules/members-types/dto/query-category.dto --no-spec --flat
+nest g class modules/fee-collection/dto/create-category.dto --no-spec --flat
+nest g class modules/fee-collection/dto/update-category.dto --no-spec --flat
+nest g class modules/fee-collection/dto/query-category.dto --no-spec --flat
 nest g class common/dto/pagination-query.dto --no-spec --flat
 
-src/modules/members-types/
-├── members-types.module.ts
-├── members-types.controller.ts
-├── members-types.service.ts
-├── members-types.dto.ts
-└── members-types.schema.ts
+src/modules/fee-collection/
+├── fee-collection.module.ts
+├── fee-collection.controller.ts
+├── fee-collection.service.ts
+├── fee-collection.dto.ts
+└── fee-collection.schema.ts

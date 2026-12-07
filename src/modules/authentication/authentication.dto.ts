@@ -1,14 +1,7 @@
+import { IsDateString, IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { PaginationDto } from '../../common/dto/pagination.dto.js';
 import { OmitType, PartialType } from '@nestjs/swagger';
-import { Transform, Type } from 'class-transformer';
-import { IsDateString, IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
-
-export class PaginationDto {
-    @IsOptional() @Type(() => Number) @IsInt() @Min(1)
-    page: number = 1;
-
-    @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100)
-    limit: number = 10;
-}
+import { Transform } from 'class-transformer';
 
 export class CreateAuthenticationDto {
     @IsNotEmpty() @IsDateString()
@@ -47,10 +40,10 @@ export class UpdateAuthenticationDto extends PartialType(OmitType(CreateAuthenti
 }
 
 export class ChangePasswordDto {
-    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(75)
+    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(72)
     old_password: string;
 
-    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(50)
+    @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(72)
     new_password: string;
 }
 
