@@ -61,7 +61,7 @@ export class FeeCollectionService {
 
             const [feeCollections, count] = await Promise.all([
                 this.FeeCollectionModel.find(filter)
-                    .populate({ path: 'members_id', select: 'first_name last_name nid_number phone' })
+                    .populate({ path: 'members_id', select: 'first_name last_name phone' })
                     .populate({ path: 'collected_by_id', select: 'first_name last_name phone' })
                     .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean().exec(),
                 this.FeeCollectionModel.countDocuments(filter)
@@ -72,7 +72,6 @@ export class FeeCollectionService {
                     ...rest,
                     members_id: members_id?._id ?? null,
                     members_name: members_id ? `${members_id.first_name} ${members_id.last_name}` : null,
-                    members_nid_number: members_id?.nid_number ?? null,
                     members_phone: members_id?.phone ?? null,
                     collected_by_id: collected_by_id?._id ?? null,
                     collected_by_name: collected_by_id ? `${collected_by_id.first_name} ${collected_by_id.last_name}` : null,
@@ -98,14 +97,26 @@ export class FeeCollectionService {
     async read(id: string) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Fee Collection ID');
-            const response = await this.FeeCollectionModel.findById(id).populate({ path: 'members_id', select: 'first_name last_name nid_number phone' }).lean().exec();
+            const response = await this.FeeCollectionModel.findById(id)
+                .populate({ path: 'members_id', select: 'first_name last_name phone' })
+                .populate({ path: 'collected_by_id', select: 'first_name last_name phone' }).lean().exec();
+
             if (!response) throw new NotFoundException('Fee Collection Not Found By ID');
+            const { members_id, collected_by_id, ...rest } = response as any;
 
             if (response) {
                 return {
                     success: true,
                     message: "Fee Collection Fetched Success",
-                    payload: response
+                    payload: {
+                        ...rest,
+                        members_id: members_id?._id ?? null,
+                        members_name: members_id ? `${members_id.first_name} ${members_id.last_name}` : null,
+                        members_phone: members_id?.phone ?? null,
+                        collected_by_id: collected_by_id?._id ?? null,
+                        collected_by_name: collected_by_id ? `${collected_by_id.first_name} ${collected_by_id.last_name}` : null,
+                        collected_by_phone: collected_by_id?.phone ?? null,
+                    }
                 }
             }
         } catch (error: any) {
