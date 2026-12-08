@@ -71,7 +71,7 @@ export class FeeCollectionService {
                 return {
                     ...rest,
                     members_id: members_id?._id ?? null,
-                    members_name: members_id?.first_name ?? null,
+                    members_name: members_id ? `${members_id.first_name} ${members_id.last_name}` : null,
                     members_nid_number: members_id?.nid_number ?? null,
                     members_phone: members_id?.phone ?? null,
                     collected_by_id: collected_by_id?._id ?? null,
