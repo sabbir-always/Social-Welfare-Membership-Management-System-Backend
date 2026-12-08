@@ -21,7 +21,7 @@ export class FeeCollection {
     amount: number;
 
     @Prop({ type: String, required: true, enum: ['cash', 'bkash', 'nagad', 'bank', 'other'] })
-    payment_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
+    fee_collection_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
 
     // @Prop({ type: String, enum: ['pending', 'completed', 'failed', 'refunded'], default: 'pending' })
     // status: 'pending' | 'completed' | 'failed' | 'refunded';

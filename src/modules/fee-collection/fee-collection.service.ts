@@ -26,7 +26,7 @@ export class FeeCollectionService {
                 members_id: payload.members_id,
                 members_fee_type: payload.members_fee_type,
                 amount: payload.amount,
-                payment_method: payload.payment_method,
+                fee_collection_method: payload.fee_collection_method,
                 notes: payload.notes,
                 collected_by_id: collected_by_id
             });
@@ -47,7 +47,7 @@ export class FeeCollectionService {
     }
 
     async show(query: FeeCollectionQueryDto) {
-        const { limit, page, search, members_fee_type, payment_method, date_from, date_to } = query;
+        const { limit, page, search, members_fee_type, fee_collection_method, date_from, date_to } = query;
         const filter: QueryFilter<FeeCollectionDocument> = {};
         try {
             if (search) {
@@ -56,7 +56,7 @@ export class FeeCollectionService {
             }
 
             if (members_fee_type && ['membership', 'monthly', 'annual', 'donation', 'other'].includes(members_fee_type)) { filter.members_fee_type = members_fee_type };
-            if (payment_method && ['cash', 'bkash', 'nagad', 'bank', 'other'].includes(payment_method)) { filter.payment_method = payment_method };
+            if (fee_collection_method && ['cash', 'bkash', 'nagad', 'bank', 'other'].includes(fee_collection_method)) { filter.fee_collection_method = fee_collection_method };
             if (date_from && date_to) { filter.date_and_time = { $gte: new Date(date_from), $lte: new Date(date_to) } }
 
             const [feeCollections, count] = await Promise.all([
@@ -131,7 +131,7 @@ export class FeeCollectionService {
                 members_id: payload.members_id,
                 members_fee_type: payload.members_fee_type,
                 amount: payload.amount,
-                payment_method: payload.payment_method,
+                fee_collection_method: payload.fee_collection_method,
                 notes: payload.notes
             }, { new: true, runValidators: true });
 

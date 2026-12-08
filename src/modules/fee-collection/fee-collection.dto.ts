@@ -18,13 +18,13 @@ export class CreateFeeCollectionDto {
     amount: number;
 
     @IsNotEmpty() @IsIn(['cash', 'bkash', 'nagad', 'bank', 'other'])
-    payment_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
+    fee_collection_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
 
     // @IsOptional() @IsIn(['pending', 'completed', 'failed', 'refunded'])
     // status: 'pending' | 'completed' | 'failed' | 'refunded';
 
     @Transform(({ value }) => typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined)
-    @IsOptional() @IsString() @MaxLength(500)
+    @IsOptional() @IsString() @MaxLength(200)
     notes: string;
 }
 
@@ -41,7 +41,7 @@ export class FeeCollectionQueryDto extends PaginationDto {
 
     @Transform(({ value }) => value === '' || value === null ? undefined : value)
     @IsOptional() @IsIn(['cash', 'bkash', 'nagad', 'bank', 'other'])
-    payment_method?: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
+    fee_collection_method?: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
 
     // @Transform(({ value }) => value === '' || value === null ? undefined : value)
     // @IsOptional() @IsIn(['pending', 'completed', 'failed', 'refunded'])
