@@ -14,7 +14,7 @@ export class FeeCollectionService {
         @InjectModel(Members.name) private readonly MembersModel: Model<MembersDocument>
     ) { }
 
-    async create(payload: CreateFeeCollectionDto) {
+    async create(payload: CreateFeeCollectionDto, collected_by_id: string) {
         try {
             const findMembersById = await this.MembersModel.findById(payload.members_id).lean().exec();
             if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
@@ -27,7 +27,8 @@ export class FeeCollectionService {
                 members_fee_type: payload.members_fee_type,
                 amount: payload.amount,
                 payment_method: payload.payment_method,
-                notes: payload.notes
+                notes: payload.notes,
+                collected_by_id: collected_by_id
             });
 
             if (response) {
@@ -61,17 +62,21 @@ export class FeeCollectionService {
             const [feeCollections, count] = await Promise.all([
                 this.FeeCollectionModel.find(filter)
                     .populate({ path: 'members_id', select: 'first_name last_name nid_number phone' })
+                    .populate({ path: 'collected_by_id', select: 'first_name last_name phone' })
                     .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean().exec(),
                 this.FeeCollectionModel.countDocuments(filter)
             ]);
 
-            const response = feeCollections.map(({ members_id, ...rest }: any) => {
+            const response = feeCollections.map(({ members_id, collected_by_id, ...rest }: any) => {
                 return {
                     ...rest,
                     members_id: members_id?._id ?? null,
                     members_name: members_id?.first_name ?? null,
                     members_nid_number: members_id?.nid_number ?? null,
-                    members_phone: members_id?.phone ?? null
+                    members_phone: members_id?.phone ?? null,
+                    collected_by_id: collected_by_id?._id ?? null,
+                    collected_by_name: collected_by_id ? `${collected_by_id.first_name} ${collected_by_id.last_name}` : null,
+                    collected_by_phone: collected_by_id?.phone ?? null
                 }
             })
 
@@ -114,11 +119,11 @@ export class FeeCollectionService {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Fee Collection ID');
             const [findFeeCollectionById, findMembersById] = await Promise.all([
                 this.FeeCollectionModel.findById(id).lean().exec(),
-                this.MembersModel.findById(payload.members_id).lean().exec()
+                payload.members_id ? this.MembersModel.findById(payload.members_id).lean().exec() : null
             ]);
 
             if (!findFeeCollectionById) throw new NotFoundException('Fee Collection Not Found By ID');
-            if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
+            if (payload.members_id && !findMembersById) throw new NotFoundException('Members Not Found By ID');
 
             const response = await this.FeeCollectionModel.findByIdAndUpdate(id, {
                 date_and_time: payload.date_and_time ?? null,

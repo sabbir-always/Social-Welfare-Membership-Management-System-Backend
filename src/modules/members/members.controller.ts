@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { CreateMembersDto, MembersQueryDto, UpdateMembersDto } from './members.dto.js';
 import { MongooseObjectIdPipe } from '../../common/pipes/mongoose-object-id.pipe.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
@@ -9,8 +9,8 @@ export class MembersController {
     constructor(private readonly Members: MembersService) { }
 
     @Post() @Roles('superadmin', 'admin', 'agent')
-    create(@Body() payload: CreateMembersDto) {
-        return this.Members.create(payload);
+    create(@Req() req: { user: { _id: string } }, @Body() payload: CreateMembersDto) {
+        return this.Members.create(payload, req.user._id);
     }
 
     @Get() @Roles('superadmin', 'admin', 'agent')

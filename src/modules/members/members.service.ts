@@ -13,11 +13,11 @@ export class MembersService {
         @InjectModel(FeeCollection.name) private readonly FeeCollectionModel: Model<FeeCollectionDocument>
     ) { }
 
-    async create(payload: CreateMembersDto) {
+    async create(payload: CreateMembersDto, created_by_id: string) {
         try {
             const [findExistsNid, findExistsPhone] = await Promise.all([
-                this.MembersModel.exists({ nid_number: { $regex: `^${CreateSearchRegex(payload.nid_number)}$`, $options: 'i' } }),
-                this.MembersModel.exists({ phone: { $regex: `^${CreateSearchRegex(payload.phone)}$`, $options: 'i' } })
+                this.MembersModel.exists({ nid_number: payload.nid_number }),
+                this.MembersModel.exists({ phone: payload.phone })
             ])
 
             if (findExistsNid) throw new ConflictException('Nid already exists');
@@ -38,7 +38,8 @@ export class MembersService {
                 upazila: payload.upazila,
                 union: payload.union,
                 address: payload.address,
-                image: payload.image
+                image: payload.image,
+                created_by_id: created_by_id
             });
 
             if (response) {
@@ -65,10 +66,21 @@ export class MembersService {
             if (members_type && ['general', 'life', 'donor', 'executive', 'honorary', 'volunteer'].includes(members_type)) { filter.members_type = members_type };
             if (blood_group && ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].includes(blood_group)) { filter.blood_group = blood_group };
 
-            const [response, count] = await Promise.all([
-                this.MembersModel.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean().exec(),
+            const [members, count] = await Promise.all([
+                this.MembersModel.find(filter)
+                    .populate({ path: 'created_by_id', select: 'first_name last_name phone' })
+                    .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean().exec(),
                 this.MembersModel.countDocuments(filter)
             ]);
+
+            const response = members.map(({ created_by_id, ...rest }: any) => {
+                return {
+                    ...rest,
+                    created_by_id: created_by_id?._id ?? null,
+                    created_by_name: created_by_id ? `${created_by_id.first_name} ${created_by_id.last_name}` : null,
+                    created_by_phone: created_by_id?.phone ?? null
+                }
+            })
 
             if (response) {
                 return {
@@ -89,16 +101,23 @@ export class MembersService {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Members ID');
             const [response, feeCollection] = await Promise.all([
-                this.MembersModel.findById(id).lean().exec(),
+                this.MembersModel.findById(id).populate({ path: 'created_by_id', select: 'first_name last_name phone' }).lean().exec(),
                 this.FeeCollectionModel.find({ members_id: id }).lean().exec()
             ]);
             if (!response) throw new NotFoundException('Members Not Found By ID');
+            const { created_by_id, ...rest } = response as any;
 
             if (response) {
                 return {
                     success: true,
                     message: "Members Fetched Success",
-                    payload: { ...response, fee_collections: feeCollection }
+                    payload: {
+                        ...rest,
+                        created_by_id: created_by_id?._id ?? null,
+                        created_by_name: created_by_id ? `${created_by_id.first_name} ${created_by_id.last_name}` : null,
+                        created_by_phone: created_by_id?.phone ?? null,
+                        fee_collections: feeCollection
+                    }
                 }
             }
         } catch (error: any) {
@@ -112,8 +131,8 @@ export class MembersService {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Users ID');
             const [findMembersById, findExistsNid, findExistsPhone] = await Promise.all([
                 this.MembersModel.findById(id).lean().exec(),
-                payload.nid_number ? this.MembersModel.exists({ nid_number: { $regex: `^${CreateSearchRegex(payload.nid_number)}$`, $options: 'i' }, _id: { $ne: id } }) : null,
-                payload.phone ? this.MembersModel.exists({ phone: { $regex: `^${CreateSearchRegex(payload.phone)}$`, $options: 'i' }, _id: { $ne: id } }) : null
+                payload.nid_number ? this.MembersModel.exists({ nid_number: payload.nid_number, _id: { $ne: id } }) : null,
+                payload.phone ? this.MembersModel.exists({ phone: payload.phone, _id: { $ne: id } }) : null
             ]);
 
             if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
@@ -157,15 +176,21 @@ export class MembersService {
     async remove(id: string) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Members ID');
-            const findMembersById = await this.MembersModel.findById(id).lean().exec();
-            if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
-            if (findMembersById.status === "approved") throw new ForbiddenException('Members cannot be deleted. Please inactivate the members before deleting.');
-            const response = await this.MembersModel.findByIdAndDelete(id).lean().exec();
+
+            const response = await this.MembersModel.db.transaction(async (session) => {
+                const findMembersById = await this.MembersModel.findById(id).session(session).lean().exec();
+                if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
+                if (findMembersById.status !== 'rejected') throw new ForbiddenException('Only rejected members can be deleted.');
+
+                const deleteMembers = await this.MembersModel.findByIdAndDelete(id, { session }).lean().exec();
+                await this.FeeCollectionModel.deleteMany({ members_id: id }, { session }).exec();
+                return deleteMembers;
+            });
 
             if (response) {
                 return {
                     success: true,
-                    message: "Members Deleted Success"
+                    message: "Members With Fee Collection Deleted Success"
                 }
             }
         } catch (error: any) {

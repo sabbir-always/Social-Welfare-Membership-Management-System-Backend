@@ -43,7 +43,7 @@ export class Members {
     @Prop({ type: String, required: true, trim: true, minlength: 2, maxlength: 50 })
     union: string;
 
-    @Prop({ type: String, required: true, trim: true, minlength: 10, maxlength: 150 })
+    @Prop({ type: String, required: true, trim: true, minlength: 10, maxlength: 200 })
     address: string;
 
     @Prop({ type: String, default: null })
@@ -53,7 +53,7 @@ export class Members {
     status: 'pending' | 'approved' | 'rejected' | 'inactive';
 
     @Prop({ type: Types.ObjectId, ref: 'Authentication', default: null })
-    created_by: Types.ObjectId;
+    created_by_id: Types.ObjectId;
 }
 
 export const MembersSchema = SchemaFactory.createForClass(Members);

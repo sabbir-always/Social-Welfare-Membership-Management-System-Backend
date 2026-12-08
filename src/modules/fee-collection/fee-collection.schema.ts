@@ -17,7 +17,7 @@ export class FeeCollection {
     @Prop({ type: String, required: true, enum: ['membership', 'monthly', 'annual', 'donation', 'other'] })
     members_fee_type: 'membership' | 'monthly' | 'annual' | 'donation' | 'other';
 
-    @Prop({ type: Number, required: true, min: 0.01 })
+    @Prop({ type: Number, required: true, min: 1 })
     amount: number;
 
     @Prop({ type: String, required: true, enum: ['cash', 'bkash', 'nagad', 'bank', 'other'] })
@@ -30,7 +30,7 @@ export class FeeCollection {
     notes: string | null;
 
     @Prop({ type: Types.ObjectId, ref: 'Authentication', default: null })
-    collected_by: Types.ObjectId;
+    collected_by_id: Types.ObjectId;
 }
 
 export const FeeCollectionSchema = SchemaFactory.createForClass(FeeCollection);

@@ -1,5 +1,5 @@
 import { CreateFeeCollectionDto, FeeCollectionQueryDto, UpdateFeeCollectionDto } from './fee-collection.dto.js';
-import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req } from '@nestjs/common';
 import { MongooseObjectIdPipe } from '../../common/pipes/mongoose-object-id.pipe.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { FeeCollectionService } from './fee-collection.service.js';
@@ -9,8 +9,8 @@ export class FeeCollectionController {
     constructor(private readonly FeeCollection: FeeCollectionService) { }
 
     @Post() @Roles('superadmin', 'admin', 'agent')
-    create(@Body() payload: CreateFeeCollectionDto) {
-        return this.FeeCollection.create(payload);
+    create(@Req() req: { user: { _id: string } }, @Body() payload: CreateFeeCollectionDto) {
+        return this.FeeCollection.create(payload, req.user._id);
     }
 
     @Get() @Roles('superadmin', 'admin', 'agent')
