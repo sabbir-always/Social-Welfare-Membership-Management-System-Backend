@@ -23,12 +23,12 @@ export class FeeCollectionController {
         return this.FeeCollection.read(id);
     }
 
-    @Put(':id') @Roles('superadmin', 'admin', 'agent')
+    @Put(':id') @Roles('superadmin', 'admin')
     update(@Param('id', MongooseObjectIdPipe) id: string, @Body() payload: UpdateFeeCollectionDto) {
         return this.FeeCollection.update(id, payload);
     }
 
-    @Delete(':id') @Roles('superadmin', 'admin', 'agent')
+    @Delete(':id') @Roles('superadmin', 'admin')
     remove(@Param('id', MongooseObjectIdPipe) id: string) {
         return this.FeeCollection.remove(id);
     }

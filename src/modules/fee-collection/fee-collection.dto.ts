@@ -4,8 +4,8 @@ import { Transform } from 'class-transformer';
 import { PartialType } from '@nestjs/swagger';
 
 export class CreateFeeCollectionDto {
-    @IsOptional() @IsDateString()
-    date_and_time?: string;
+    @IsNotEmpty() @IsDateString()
+    date_and_time: string;
 
     @IsString() @IsNotEmpty() @IsMongoId()
     members_id: string;

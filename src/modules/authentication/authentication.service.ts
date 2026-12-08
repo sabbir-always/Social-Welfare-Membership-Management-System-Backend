@@ -37,12 +37,12 @@ export class AuthenticationService {
                 phone: payload.phone,
                 password: payload.password
             });
-
+            const { password, ...safe } = response.toObject();
             if (response) {
                 return {
                     success: true,
                     message: "Users Created Success",
-                    payload: response
+                    payload: safe
                 }
             }
 

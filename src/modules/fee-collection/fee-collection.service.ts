@@ -134,7 +134,8 @@ export class FeeCollectionService {
             ]);
 
             if (!findFeeCollectionById) throw new NotFoundException('Fee Collection Not Found By ID');
-            if (payload.members_id && !findMembersById) throw new NotFoundException('Members Not Found By ID');
+            if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
+            if (findMembersById.status !== 'approved') throw new ConflictException('Members Is Inactive, Activate It First');
 
             const response = await this.FeeCollectionModel.findByIdAndUpdate(id, {
                 date_and_time: payload.date_and_time ?? null,
