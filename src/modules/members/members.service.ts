@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { CreateFormattedDateOnly, CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/common.constants.js';
+import { FeeCollection, FeeCollectionDocument } from '../fee-collection/fee-collection.schema.js';
 import { CreateMembersDto, MembersQueryDto, UpdateMembersDto } from './members.dto.js';
 import { isObjectIdOrHexString, Model, QueryFilter } from 'mongoose';
 import { Members, MembersDocument } from './members.schema.js';
@@ -7,7 +8,10 @@ import { InjectModel } from '@nestjs/mongoose';
 
 @Injectable()
 export class MembersService {
-    constructor(@InjectModel(Members.name) private readonly MembersModel: Model<MembersDocument>) { }
+    constructor(
+        @InjectModel(Members.name) private readonly MembersModel: Model<MembersDocument>,
+        @InjectModel(FeeCollection.name) private readonly FeeCollectionModel: Model<FeeCollectionDocument>
+    ) { }
 
     async create(payload: CreateMembersDto) {
         try {
@@ -56,13 +60,7 @@ export class MembersService {
         const { limit, page, search, blood_group, members_type, status } = query;
         const filter: QueryFilter<MembersDocument> = {};
         try {
-            if (search) {
-                filter.$or = [
-                    { $expr: { $regexMatch: { input: { $concat: ['$first_name', ' ', '$last_name'] }, regex: CreateSearchRegex(search), options: 'i' } } },
-                    { nid_number: { $regex: CreateSearchRegex(search), $options: 'i' } },
-                    { phone: { $regex: CreateSearchRegex(search), $options: 'i' } }];
-            }
-
+            if (search) { filter.$or = [{ $expr: { $regexMatch: { input: { $concat: ['$first_name', ' ', '$last_name'] }, regex: CreateSearchRegex(search), options: 'i' } } }, { nid_number: { $regex: CreateSearchRegex(search), $options: 'i' } }, { phone: { $regex: CreateSearchRegex(search), $options: 'i' } }] };
             if (status && ['pending', 'approved', 'rejected', 'inactive'].includes(status)) { filter.status = status };
             if (members_type && ['general', 'life', 'donor', 'executive', 'honorary', 'volunteer'].includes(members_type)) { filter.members_type = members_type };
             if (blood_group && ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].includes(blood_group)) { filter.blood_group = blood_group };
@@ -90,14 +88,17 @@ export class MembersService {
     async read(id: string) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Members ID');
-            const response = await this.MembersModel.findById(id).lean().exec();
+            const [response, feeCollection] = await Promise.all([
+                this.MembersModel.findById(id).lean().exec(),
+                this.FeeCollectionModel.find({ members_id: id }).lean().exec()
+            ]);
             if (!response) throw new NotFoundException('Members Not Found By ID');
 
             if (response) {
                 return {
                     success: true,
                     message: "Members Fetched Success",
-                    payload: response
+                    payload: { ...response, fee_collections: feeCollection }
                 }
             }
         } catch (error: any) {

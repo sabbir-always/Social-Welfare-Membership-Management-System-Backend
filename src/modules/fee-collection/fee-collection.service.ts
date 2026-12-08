@@ -16,7 +16,7 @@ export class FeeCollectionService {
 
     async create(payload: CreateFeeCollectionDto) {
         try {
-            const [findMembersById] = await Promise.all([this.MembersModel.findById(payload.members_id).lean().exec()]);
+            const findMembersById = await this.MembersModel.findById(payload.members_id).lean().exec();
             if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
             if (findMembersById.status !== 'approved') throw new ConflictException('Members Is Inactive, Activate It First');
 
@@ -50,19 +50,30 @@ export class FeeCollectionService {
         const filter: QueryFilter<FeeCollectionDocument> = {};
         try {
             if (search) {
-                filter.$or = [
-                    { $expr: { $regexMatch: { input: { $concat: ['$first_name', ' ', '$last_name'] }, regex: CreateSearchRegex(search), options: 'i' } } },
-                    { nid_number: { $regex: CreateSearchRegex(search), $options: 'i' } },
-                    { phone: { $regex: CreateSearchRegex(search), $options: 'i' } }];
+                const membersIds = await this.MembersModel.find({ $or: [{ $expr: { $regexMatch: { input: { $concat: ['$first_name', ' ', '$last_name'] }, regex: CreateSearchRegex(search), options: 'i' } } }, { nid_number: { $regex: CreateSearchRegex(search), $options: 'i' } }, { phone: { $regex: CreateSearchRegex(search), $options: 'i' } }] }).select('_id').lean().exec();
+                filter.members_id = { $in: membersIds.map(member => member._id) };
             }
+
             if (members_fee_type && ['membership', 'monthly', 'annual', 'donation', 'other'].includes(members_fee_type)) { filter.members_fee_type = members_fee_type };
             if (payment_method && ['cash', 'bkash', 'nagad', 'bank', 'other'].includes(payment_method)) { filter.payment_method = payment_method };
             if (date_from && date_to) { filter.date_and_time = { $gte: new Date(date_from), $lte: new Date(date_to) } }
 
-            const [response, count] = await Promise.all([
-                this.FeeCollectionModel.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean().exec(),
+            const [feeCollections, count] = await Promise.all([
+                this.FeeCollectionModel.find(filter)
+                    .populate({ path: 'members_id', select: 'first_name last_name nid_number phone' })
+                    .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean().exec(),
                 this.FeeCollectionModel.countDocuments(filter)
             ]);
+
+            const response = feeCollections.map(({ members_id, ...rest }: any) => {
+                return {
+                    ...rest,
+                    members_id: members_id?._id ?? null,
+                    members_name: members_id?.first_name ?? null,
+                    members_nid_number: members_id?.nid_number ?? null,
+                    members_phone: members_id?.phone ?? null
+                }
+            })
 
             if (response) {
                 return {
@@ -82,7 +93,7 @@ export class FeeCollectionService {
     async read(id: string) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Fee Collection ID');
-            const response = await this.FeeCollectionModel.findById(id).lean().exec();
+            const response = await this.FeeCollectionModel.findById(id).populate({ path: 'members_id', select: 'first_name last_name nid_number phone' }).lean().exec();
             if (!response) throw new NotFoundException('Fee Collection Not Found By ID');
 
             if (response) {

@@ -1,6 +1,6 @@
 import { IsDateString, IsIn, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { PaginationDto } from '../../common/dto/pagination.dto.js';
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import { PartialType } from '@nestjs/swagger';
 
 export class CreateFeeCollectionDto {
