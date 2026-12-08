@@ -23,7 +23,7 @@ export class Authentication {
     @Prop({ type: String, required: true, unique: true, trim: true, minlength: 11, maxlength: 11 })
     phone: string;
 
-    @Prop({ type: String, required: true, select: false, minlength: 6, set: (value: string) => bcrypt.hashSync(value, bcrypt.genSaltSync(10)) })
+    @Prop({ type: String, required: true, trim: true, select: false, minlength: 6, set: (value: string) => bcrypt.hashSync(value, bcrypt.genSaltSync(10)) })
     password: string;
 
     @Prop({ type: Date, default: null })
