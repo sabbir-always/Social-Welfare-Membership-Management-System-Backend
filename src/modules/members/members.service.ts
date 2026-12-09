@@ -112,7 +112,7 @@ export class MembersService {
 
     async update(id: string, payload: UpdateMembersDto) {
         try {
-            if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Users ID');
+            if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Members ID');
             const [findMembersById, findExistsNid, findExistsPhone] = await Promise.all([
                 this.MembersModel.findById(id).lean().exec(),
                 payload.nid_number ? this.MembersModel.exists({ nid_number: payload.nid_number, _id: { $ne: id } }) : null,
