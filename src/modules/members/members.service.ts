@@ -102,7 +102,7 @@ export class MembersService {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Members ID');
             const [response, feeCollection] = await Promise.all([
                 this.MembersModel.findById(id).populate({ path: 'created_by_id', select: 'first_name last_name phone' }).lean().exec(),
-                this.FeeCollectionModel.find({ members_id: id }).lean().exec()
+                this.FeeCollectionModel.find({ members_id: id }).populate({ path: 'collected_by_id', select: 'first_name last_name phone' }).lean().exec()
             ]);
             if (!response) throw new NotFoundException('Members Not Found By ID');
             const { created_by_id, ...rest } = response as any;
