@@ -30,7 +30,7 @@ export class FeeCollection {
     notes: string | null;
 
     @Prop({ type: Types.ObjectId, ref: 'Authentication', default: null })
-    collected_by_id: Types.ObjectId;
+    collected_by: Types.ObjectId;
 }
 
 export const FeeCollectionSchema = SchemaFactory.createForClass(FeeCollection);

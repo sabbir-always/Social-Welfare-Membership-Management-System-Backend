@@ -14,7 +14,7 @@ export class FeeCollectionService {
         @InjectModel(Members.name) private readonly MembersModel: Model<MembersDocument>
     ) { }
 
-    async create(payload: CreateFeeCollectionDto, collected_by_id: string) {
+    async create(payload: CreateFeeCollectionDto, collected_by: string) {
         try {
             const findMembersById = await this.MembersModel.findById(payload.members_id).lean().exec();
             if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
@@ -28,7 +28,7 @@ export class FeeCollectionService {
                 amount: payload.amount,
                 fee_collection_method: payload.fee_collection_method,
                 notes: payload.notes,
-                collected_by_id: collected_by_id
+                collected_by: collected_by
             });
 
             if (response) {
@@ -59,25 +59,13 @@ export class FeeCollectionService {
             if (fee_collection_method && ['cash', 'bkash', 'nagad', 'bank', 'other'].includes(fee_collection_method)) { filter.fee_collection_method = fee_collection_method };
             if (date_from && date_to) { filter.date_and_time = { $gte: new Date(date_from), $lte: new Date(date_to) } }
 
-            const [feeCollections, count] = await Promise.all([
+            const [response, count] = await Promise.all([
                 this.FeeCollectionModel.find(filter)
                     .populate({ path: 'members_id', select: 'first_name last_name phone' })
-                    .populate({ path: 'collected_by_id', select: 'first_name last_name phone' })
+                    .populate({ path: 'collected_by', select: 'first_name last_name phone' })
                     .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean().exec(),
                 this.FeeCollectionModel.countDocuments(filter)
             ]);
-
-            const response = feeCollections.map(({ members_id, collected_by_id, ...rest }: any) => {
-                return {
-                    ...rest,
-                    members_id: members_id?._id ?? null,
-                    members_name: members_id ? `${members_id.first_name} ${members_id.last_name}` : null,
-                    members_phone: members_id?.phone ?? null,
-                    collected_by_id: collected_by_id?._id ?? null,
-                    collected_by_name: collected_by_id ? `${collected_by_id.first_name} ${collected_by_id.last_name}` : null,
-                    collected_by_phone: collected_by_id?.phone ?? null
-                }
-            })
 
             if (response) {
                 return {
@@ -99,24 +87,15 @@ export class FeeCollectionService {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Fee Collection ID');
             const response = await this.FeeCollectionModel.findById(id)
                 .populate({ path: 'members_id', select: 'first_name last_name phone' })
-                .populate({ path: 'collected_by_id', select: 'first_name last_name phone' }).lean().exec();
+                .populate({ path: 'collected_by', select: 'first_name last_name phone' }).lean().exec();
 
             if (!response) throw new NotFoundException('Fee Collection Not Found By ID');
-            const { members_id, collected_by_id, ...rest } = response as any;
 
             if (response) {
                 return {
                     success: true,
                     message: "Fee Collection Fetched Success",
-                    payload: {
-                        ...rest,
-                        members_id: members_id?._id ?? null,
-                        members_name: members_id ? `${members_id.first_name} ${members_id.last_name}` : null,
-                        members_phone: members_id?.phone ?? null,
-                        collected_by_id: collected_by_id?._id ?? null,
-                        collected_by_name: collected_by_id ? `${collected_by_id.first_name} ${collected_by_id.last_name}` : null,
-                        collected_by_phone: collected_by_id?.phone ?? null,
-                    }
+                    payload: response
                 }
             }
         } catch (error: any) {

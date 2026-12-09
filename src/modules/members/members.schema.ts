@@ -53,7 +53,7 @@ export class Members {
     status: 'pending' | 'approved' | 'rejected' | 'inactive';
 
     @Prop({ type: Types.ObjectId, ref: 'Authentication', default: null })
-    created_by_id: Types.ObjectId;
+    created_by: Types.ObjectId;
 }
 
 export const MembersSchema = SchemaFactory.createForClass(Members);
