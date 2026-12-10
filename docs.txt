@@ -1,21 +1,21 @@
-nest g module modules/dashboard
-nest g controller modules/dashboard --no-spec
-nest g service modules/dashboard --no-spec
-nest g class modules/dashboard/dashboard.dto --no-spec --flat
-nest g class modules/dashboard/dashboard.schema --no-spec --flat
+nest g module modules/reports
+nest g controller modules/reports --no-spec
+nest g service modules/reports --no-spec
+nest g class modules/reports/reports.dto --no-spec --flat
+nest g class modules/reports/reports.schema --no-spec --flat
 
-nest g guard modules/dashboard/dashboard --no-spec --flat
-nest g decorator modules/dashboard/dashboard --no-spec --flat
+nest g guard modules/reports/reports --no-spec --flat
+nest g decorator modules/reports/reports --no-spec --flat
 
 //Optional CLI Command
-nest g class modules/dashboard/dto/create-category.dto --no-spec --flat
-nest g class modules/dashboard/dto/update-category.dto --no-spec --flat
-nest g class modules/dashboard/dto/query-category.dto --no-spec --flat
+nest g class modules/reports/dto/create-category.dto --no-spec --flat
+nest g class modules/reports/dto/update-category.dto --no-spec --flat
+nest g class modules/reports/dto/query-category.dto --no-spec --flat
 nest g class common/dto/pagination-query.dto --no-spec --flat
 
-src/modules/dashboard/
-├── dashboard.module.ts
-├── dashboard.controller.ts
-├── dashboard.service.ts
-├── dashboard.dto.ts
-└── dashboard.schema.ts
+src/modules/reports/
+├── reports.module.ts
+├── reports.controller.ts
+├── reports.service.ts
+├── reports.dto.ts
+└── reports.schema.ts

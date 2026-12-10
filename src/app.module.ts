@@ -14,6 +14,10 @@ import { RolesGuard } from './common/guards/roles.guard.js';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard.js';
 import { FeeCollectionModule } from './modules/fee-collection/fee-collection.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
+import { BeneficiariesModule } from './modules/beneficiaries/beneficiaries.module.js';
+import { WelfareProgramsModule } from './modules/welfare-programs/welfare-programs.module.js';
+import { ExpenseModule } from './modules/expense/expense.module.js';
+import { ReportsModule } from './modules/reports/reports.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -21,7 +25,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ConfigModule.forRoot({ isGlobal: true }),
     ThrottlerModule.forRoot({ throttlers: [{ name: 'default', ttl: 60000, limit: 60 }] }), // 1 minute e max 60 request
     MongooseModule.forRootAsync({ inject: [ConfigService], useFactory: (configService: ConfigService) => ({ uri: configService.getOrThrow<string>('MONGODB_URI') }) }),
-    AuthenticationModule, MembersModule, FeeCollectionModule, DashboardModule,
+    AuthenticationModule, MembersModule, FeeCollectionModule, DashboardModule, BeneficiariesModule, WelfareProgramsModule, ExpenseModule, ReportsModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_GUARD, useClass: JwtAuthGuard }, { provide: APP_GUARD, useClass: RolesGuard }],

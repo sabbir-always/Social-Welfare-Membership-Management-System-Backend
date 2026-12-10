@@ -6,19 +6,13 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
 // Positive = Up, Negative = Down, Zero = No Change
-const TrendPercentage = (current: number, previous: number): number | null => {
-    return previous > 0 ? Number((((current - previous) / previous) * 100).toFixed(1)) : null;
-}
+const TrendCount = (current: number, previous: number): number => current - previous;
 
-const TrendDirection = (percentage: number | null): 'up' | 'down' | 'neutral' | null => {
-    if (percentage === null) return null;
-    if (percentage > 0) return 'up';
-    if (percentage < 0) return 'down';
+const TrendDirection = (count: number): 'up' | 'down' | 'neutral' => {
+    if (count > 0) return 'up';
+    if (count < 0) return 'down';
     return 'neutral';
 };
-
-const PreviousMonthOnly = new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
-const CurrentMonthOnly = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
 
 @Injectable()
 export class DashboardService {
@@ -30,16 +24,24 @@ export class DashboardService {
 
     async show() {
         try {
-            const [TotalMembers, TotalPreviousMembers, TotalCurrentMembers, TotalApprovedMembers] = await Promise.all([
-                this.MembersModel.countDocuments().lean().exec(),
-                this.MembersModel.countDocuments({ createdAt: { $gte: PreviousMonthOnly, $lt: CurrentMonthOnly } }).lean().exec(), // Previous Month Only
-                this.MembersModel.countDocuments({ createdAt: { $gte: PreviousMonthOnly, $lte: new Date() } }).lean().exec(), // Current Month Only
-                this.MembersModel.countDocuments({ status: 'approved' }).lean().exec(), // Approved Members Only
+            const now = new Date();
+            const PreviousMonthOnly = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+            const CurrentMonthOnly = new Date(now.getFullYear(), now.getMonth(), 1);
+
+            const [TotalMembers, TotalPreviousMembers, TotalCurrentMembers, TotalApprovedMembers, ApprovedBeforeThisMonth] = await Promise.all([
+                this.MembersModel.countDocuments(), // All Members
+                this.MembersModel.countDocuments({ createdAt: { $gte: PreviousMonthOnly, $lt: CurrentMonthOnly } }), // Previous Month Only
+                this.MembersModel.countDocuments({ createdAt: { $gte: CurrentMonthOnly, $lte: now } }), // Current Month Only
+                this.MembersModel.countDocuments({ status: 'approved' }), // Approved Members Only
+                this.MembersModel.countDocuments({ status: 'approved', createdAt: { $lt: CurrentMonthOnly } }), // Approved before this month
             ])
 
-            const TotalMembersTrend = TrendPercentage(TotalMembers, TotalMembers - TotalCurrentMembers);
-            const CurrentMembersTrend = TrendPercentage(TotalCurrentMembers, TotalPreviousMembers);
-            const ApprovedMembersTrend = TrendPercentage(TotalApprovedMembers, TotalPreviousMembers);
+            // Total: ei mash e koyta barlo
+            const TotalMembersTrend = TrendCount(TotalMembers, TotalMembers - TotalCurrentMembers);
+            // Current: ager mash er cheye koyta beshi/kom
+            const CurrentMembersTrend = TrendCount(TotalCurrentMembers, TotalPreviousMembers);
+            // Approved: ei mash e koyta approved barlo
+            const ApprovedMembersTrend = TrendCount(TotalApprovedMembers, ApprovedBeforeThisMonth);
 
             return {
                 success: true,
@@ -47,17 +49,17 @@ export class DashboardService {
                 payload: {
                     total_members: {
                         value: TotalMembers,
-                        trend_percentage: TotalMembersTrend,
+                        trend_count: TotalMembersTrend,
                         trend_direction: TrendDirection(TotalMembersTrend)
                     },
                     total_current_members: {
                         value: TotalCurrentMembers,
-                        trend_percentage: CurrentMembersTrend,
+                        trend_count: CurrentMembersTrend,
                         trend_direction: TrendDirection(CurrentMembersTrend)
                     },
                     total_approved_members: {
                         value: TotalApprovedMembers,
-                        trend_percentage: ApprovedMembersTrend,
+                        trend_count: ApprovedMembersTrend,
                         trend_direction: TrendDirection(ApprovedMembersTrend)
                     },
                 }
