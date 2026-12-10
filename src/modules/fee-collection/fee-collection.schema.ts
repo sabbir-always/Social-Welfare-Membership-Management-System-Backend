@@ -14,14 +14,11 @@ export class FeeCollection {
     @Prop({ type: Types.ObjectId, ref: 'Members', required: true })
     members_id: Types.ObjectId;
 
-    @Prop({ type: String, required: true, enum: ['membership', 'monthly', 'annual', 'donation', 'other'] })
-    members_fee_type: 'membership' | 'monthly' | 'annual' | 'donation' | 'other';
-
     @Prop({ type: Number, required: true, min: 1 })
     amount: number;
 
     @Prop({ type: String, required: true, enum: ['cash', 'bkash', 'nagad', 'bank', 'other'] })
-    fee_collection_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
+    collection_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
 
     // @Prop({ type: String, enum: ['pending', 'completed', 'failed', 'refunded'], default: 'pending' })
     // status: 'pending' | 'completed' | 'failed' | 'refunded';

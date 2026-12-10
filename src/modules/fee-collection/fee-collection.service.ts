@@ -24,9 +24,8 @@ export class FeeCollectionService {
                 date_and_time: payload.date_and_time ?? null,
                 date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
                 members_id: payload.members_id,
-                members_fee_type: payload.members_fee_type,
                 amount: payload.amount,
-                fee_collection_method: payload.fee_collection_method,
+                collection_method: payload.collection_method,
                 notes: payload.notes,
                 collected_by: collected_by
             });
@@ -47,7 +46,7 @@ export class FeeCollectionService {
     }
 
     async show(query: FeeCollectionQueryDto) {
-        const { limit, page, search, members_fee_type, fee_collection_method, date_from, date_to } = query;
+        const { limit, page, search, collection_method, date_from, date_to } = query;
         const filter: QueryFilter<FeeCollectionDocument> = {};
         try {
             if (search) {
@@ -55,13 +54,12 @@ export class FeeCollectionService {
                 filter.members_id = { $in: membersIds.map(member => member._id) };
             }
 
-            if (members_fee_type && ['membership', 'monthly', 'annual', 'donation', 'other'].includes(members_fee_type)) { filter.members_fee_type = members_fee_type };
-            if (fee_collection_method && ['cash', 'bkash', 'nagad', 'bank', 'other'].includes(fee_collection_method)) { filter.fee_collection_method = fee_collection_method };
+            if (collection_method && ['cash', 'bkash', 'nagad', 'bank', 'other'].includes(collection_method)) { filter.collection_method = collection_method };
             if (date_from && date_to) { filter.date_and_time = { $gte: new Date(date_from), $lte: new Date(date_to) } }
 
             const [response, count] = await Promise.all([
                 this.FeeCollectionModel.find(filter)
-                    .populate({ path: 'members_id', select: 'first_name last_name phone' })
+                    .populate({ path: 'members_id', select: 'first_name last_name phone members_type members_fee' })
                     .populate({ path: 'collected_by', select: 'first_name last_name phone' })
                     .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean().exec(),
                 this.FeeCollectionModel.countDocuments(filter)
@@ -86,7 +84,7 @@ export class FeeCollectionService {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Fee Collection ID');
             const response = await this.FeeCollectionModel.findById(id)
-                .populate({ path: 'members_id', select: 'first_name last_name phone' })
+                .populate({ path: 'members_id', select: 'first_name last_name phone members_type members_fee' })
                 .populate({ path: 'collected_by', select: 'first_name last_name phone' }).lean().exec();
 
             if (!response) throw new NotFoundException('Fee Collection Not Found By ID');
@@ -116,13 +114,13 @@ export class FeeCollectionService {
             if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
             if (findMembersById.status !== 'approved') throw new ConflictException('Members Is Inactive, Activate It First');
 
+
             const response = await this.FeeCollectionModel.findByIdAndUpdate(id, {
                 date_and_time: payload.date_and_time ?? null,
                 date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
                 members_id: payload.members_id,
-                members_fee_type: payload.members_fee_type,
                 amount: payload.amount,
-                fee_collection_method: payload.fee_collection_method,
+                collection_method: payload.collection_method,
                 notes: payload.notes
             }, { new: true, runValidators: true });
 

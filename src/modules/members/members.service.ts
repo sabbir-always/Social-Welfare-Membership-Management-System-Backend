@@ -37,8 +37,9 @@ export class MembersService {
                 district: payload.district,
                 upazila: payload.upazila,
                 union: payload.union,
-                address: payload.address,
-                image: payload.image,
+                member_image: payload.member_image,
+                nid_front_image: payload.nid_front_image,
+                nid_back_image: payload.nid_back_image,
                 created_by: created_by
             });
 
@@ -63,7 +64,7 @@ export class MembersService {
         try {
             if (search) { filter.$or = [{ $expr: { $regexMatch: { input: { $concat: ['$first_name', ' ', '$last_name'] }, regex: CreateSearchRegex(search), options: 'i' } } }, { nid_number: { $regex: CreateSearchRegex(search), $options: 'i' } }, { phone: { $regex: CreateSearchRegex(search), $options: 'i' } }] };
             if (status && ['pending', 'approved', 'rejected', 'inactive'].includes(status)) { filter.status = status };
-            if (members_type && ['general', 'life', 'donor', 'executive', 'honorary', 'volunteer'].includes(members_type)) { filter.members_type = members_type };
+            if (members_type && ['weekly', 'monthly', 'yearly', 'donation'].includes(members_type)) { filter.members_type = members_type };
             if (blood_group && ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].includes(blood_group)) { filter.blood_group = blood_group };
 
             const [response, count] = await Promise.all([
@@ -137,8 +138,9 @@ export class MembersService {
                 district: payload.district,
                 upazila: payload.upazila,
                 union: payload.union,
-                address: payload.address,
-                image: payload.image,
+                member_image: payload.member_image,
+                nid_front_image: payload.nid_front_image,
+                nid_back_image: payload.nid_back_image,
                 status: payload.status
             }, { new: true, runValidators: true });
 

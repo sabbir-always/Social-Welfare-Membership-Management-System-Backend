@@ -28,8 +28,8 @@ export class Members {
     @Prop({ type: String, enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], default: null })
     blood_group: 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-' | null;
 
-    @Prop({ type: String, required: true, enum: ['general', 'life', 'donor', 'executive', 'honorary', 'volunteer'] })
-    members_type: 'general' | 'life' | 'donor' | 'executive' | 'honorary' | 'volunteer';
+    @Prop({ type: String, required: true, enum: ['weekly', 'monthly', 'yearly', 'donation'] })
+    members_type: 'weekly' | 'monthly' | 'yearly' | 'donation';
 
     @Prop({ type: Number, required: true, min: 0, default: 0 })
     members_fee: number;
@@ -43,11 +43,14 @@ export class Members {
     @Prop({ type: String, required: true, trim: true, minlength: 2, maxlength: 50 })
     union: string;
 
-    @Prop({ type: String, required: true, trim: true, minlength: 10, maxlength: 200 })
-    address: string;
+    @Prop({ type: Object, default: null })
+    member_image: Object | null;
 
-    @Prop({ type: String, default: null })
-    image: string | null;
+    @Prop({ type: Object, default: null })
+    nid_front_image: Object | null;
+
+    @Prop({ type: Object, default: null })
+    nid_back_image: Object | null;
 
     @Prop({ type: String, enum: ['pending', 'approved', 'rejected', 'inactive'], default: 'pending' })
     status: 'pending' | 'approved' | 'rejected' | 'inactive';

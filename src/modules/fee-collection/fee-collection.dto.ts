@@ -10,15 +10,12 @@ export class CreateFeeCollectionDto {
     @IsString() @IsNotEmpty() @IsMongoId()
     members_id: string;
 
-    @IsNotEmpty() @IsIn(['membership', 'monthly', 'annual', 'donation', 'other'])
-    members_fee_type: 'membership' | 'monthly' | 'annual' | 'donation' | 'other';
-
     @Transform(({ value }) => typeof value === 'string' && value.trim() !== '' ? Number(value) : value)
     @IsNumber({ allowNaN: false, allowInfinity: false }) @Min(1) @Max(10000000)
     amount: number;
 
     @IsNotEmpty() @IsIn(['cash', 'bkash', 'nagad', 'bank', 'other'])
-    fee_collection_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
+    collection_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
 
     // @IsOptional() @IsIn(['pending', 'completed', 'failed', 'refunded'])
     // status: 'pending' | 'completed' | 'failed' | 'refunded';
@@ -36,12 +33,8 @@ export class FeeCollectionQueryDto extends PaginationDto {
     search?: string;
 
     @Transform(({ value }) => value === '' || value === null ? undefined : value)
-    @IsOptional() @IsIn(['membership', 'monthly', 'annual', 'donation', 'other'])
-    members_fee_type?: 'membership' | 'monthly' | 'annual' | 'donation' | 'other';
-
-    @Transform(({ value }) => value === '' || value === null ? undefined : value)
     @IsOptional() @IsIn(['cash', 'bkash', 'nagad', 'bank', 'other'])
-    fee_collection_method?: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
+    collection_method?: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
 
     // @Transform(({ value }) => value === '' || value === null ? undefined : value)
     // @IsOptional() @IsIn(['pending', 'completed', 'failed', 'refunded'])
