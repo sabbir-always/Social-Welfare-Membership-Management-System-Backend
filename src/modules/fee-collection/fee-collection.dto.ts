@@ -1,4 +1,4 @@
-import { IsDateString, IsIn, IsMongoId, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { PaginationDto } from '../../common/dto/pagination.dto.js';
 import { Transform } from 'class-transformer';
 import { PartialType } from '@nestjs/swagger';
@@ -11,7 +11,7 @@ export class CreateFeeCollectionDto {
     members_id: string;
 
     @Transform(({ value }) => typeof value === 'string' && value.trim() !== '' ? Number(value) : value)
-    @IsNumber({ allowNaN: false, allowInfinity: false }) @Min(1) @Max(10000000)
+    @IsInt() @Min(0) @Max(10000000)
     amount: number;
 
     @IsNotEmpty() @IsIn(['cash', 'bkash', 'nagad', 'bank', 'other'])

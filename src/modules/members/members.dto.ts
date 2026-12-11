@@ -1,6 +1,6 @@
-import { IsDateString, IsIn, IsNotEmpty, IsNumber, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsNotEmpty, IsNumber, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { PaginationDto } from '../../common/dto/pagination.dto.js';
-import { Transform, Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import { PartialType } from '@nestjs/swagger';
 
 export class CreateMembersDto {
@@ -29,15 +29,14 @@ export class CreateMembersDto {
     blood_group: 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-    @IsString() @IsNotEmpty()
-    @Matches(/^(\d{10}|\d{13}|\d{17})$/, { message: 'NID must be 10, 13 or 17 digits' })
+    @IsString() @IsNotEmpty() @Matches(/^(\d{10}|\d{13}|\d{17})$/, { message: 'NID must be 10, 13 or 17 digits' })
     nid_number: string;
 
     @IsNotEmpty() @IsIn(['weekly', 'monthly', 'yearly', 'donation'])
     members_type: 'weekly' | 'monthly' | 'yearly' | 'donation';
 
     @Transform(({ value }) => typeof value === 'string' && value.trim() !== '' ? Number(value) : value)
-    @IsNumber({ allowNaN: false, allowInfinity: false }) @Min(0) @Max(10000000)
+    @IsInt() @Min(0) @Max(10000000)
     members_fee: number;
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
