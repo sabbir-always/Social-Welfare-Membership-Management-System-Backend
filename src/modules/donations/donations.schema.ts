@@ -22,6 +22,9 @@ export class Donations {
     @Prop({ type: String, required: true, enum: ['cash', 'bkash', 'nagad', 'bank', 'other'] })
     donation_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
 
+    // @Prop({ type: String, enum: ['pending', 'completed', 'failed', 'refunded'], default: 'pending' })
+    // status: 'pending' | 'completed' | 'failed' | 'refunded';
+
     @Prop({ type: String, trim: true, maxlength: 500, default: null })
     notes: string | null;
 

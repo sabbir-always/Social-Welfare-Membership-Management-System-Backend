@@ -1,4 +1,4 @@
-import { IsDateString, IsIn, IsInt, IsNotEmpty, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min, MinLength } from 'class-validator';
 import { PaginationDto } from '../../common/dto/pagination.dto.js';
 import { Transform } from 'class-transformer';
 import { PartialType } from '@nestjs/swagger';
@@ -14,4 +14,33 @@ export class CreateWelfareProgramsDto {
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsNotEmpty() @IsIn(['education', 'health', 'food', 'clothing', 'housing', 'emergency', 'other'])
     program_types: 'education' | 'health' | 'food' | 'clothing' | 'housing' | 'emergency' | 'other';
+
+    @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? Number(value) : value))
+    @IsInt() @Min(0)
+    number_of_beneficiaries: number;
+
+    @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? Number(value) : value))
+    @IsInt() @Min(0)
+    financial_budget: number;
+
+    @IsNotEmpty() @IsDateString()
+    program_start_date: string;
+
+    @IsOptional() @IsDateString()
+    program_end_date: string;
+}
+
+export class UpdateWelfareProgramsDto extends PartialType(CreateWelfareProgramsDto) {
+    @IsOptional() @IsIn(['planned', 'ongoing', 'completed', 'cancelled'])
+    status: 'planned' | 'ongoing' | 'completed' | 'cancelled';
+}
+
+export class WelfareProgramsQueryDto extends PaginationDto {
+    @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+    @IsOptional() @IsIn(['education', 'health', 'food', 'clothing', 'housing', 'emergency', 'other'])
+    program_types?: 'education' | 'health' | 'food' | 'clothing' | 'housing' | 'emergency' | 'other';
+
+    @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+    @IsOptional() @IsIn(['planned', 'ongoing', 'completed', 'cancelled'])
+    status?: 'planned' | 'ongoing' | 'completed' | 'cancelled';
 }

@@ -22,7 +22,7 @@ export class Distribution {
     @Prop({ type: String, trim: true, maxlength: 100, default: null })
     item_name: string | null;
 
-    @Prop({ type: Number, min: 1, default: 1 })
+    @Prop({ type: Number, min: 1, max: 100, default: 1 })
     quantity: number;
 
     @Prop({ type: String, enum: ['pending', 'distributed', 'cancelled'], default: 'pending' })

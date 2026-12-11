@@ -11,21 +11,21 @@ export class CreateFeeCollectionDto {
     members_id: string;
 
     @Transform(({ value }) => typeof value === 'string' && value.trim() !== '' ? Number(value) : value)
-    @IsInt() @Min(0) @Max(10000000)
+    @IsInt() @Min(1) @Max(10000000)
     amount: number;
 
     @IsNotEmpty() @IsIn(['cash', 'bkash', 'nagad', 'bank', 'other'])
     collection_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
-
-    // @IsOptional() @IsIn(['pending', 'completed', 'failed', 'refunded'])
-    // status: 'pending' | 'completed' | 'failed' | 'refunded';
 
     @Transform(({ value }) => typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined)
     @IsOptional() @IsString() @MaxLength(200)
     notes: string;
 }
 
-export class UpdateFeeCollectionDto extends PartialType(CreateFeeCollectionDto) { }
+export class UpdateFeeCollectionDto extends PartialType(CreateFeeCollectionDto) {
+    // @IsOptional() @IsIn(['pending', 'completed', 'failed', 'refunded'])
+    // status: 'pending' | 'completed' | 'failed' | 'refunded';
+}
 
 export class FeeCollectionQueryDto extends PaginationDto {
     @Transform(({ value }) => typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined)
@@ -38,7 +38,7 @@ export class FeeCollectionQueryDto extends PaginationDto {
 
     // @Transform(({ value }) => value === '' || value === null ? undefined : value)
     // @IsOptional() @IsIn(['pending', 'completed', 'failed', 'refunded'])
-    // status?: 'pending' | 'completed' | 'failed' | 'refunded';
+    // status: 'pending' | 'completed' | 'failed' | 'refunded';
 
     @Transform(({ value }) => value === '' || value === null ? undefined : value)
     @IsOptional() @IsDateString()
