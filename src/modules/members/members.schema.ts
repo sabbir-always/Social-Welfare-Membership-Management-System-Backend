@@ -43,14 +43,11 @@ export class Members {
     @Prop({ type: String, required: true, trim: true, minlength: 2, maxlength: 50 })
     union: string;
 
-    @Prop({ type: Object, default: null })
-    member_image: Object | null;
+    @Prop({ type: String, required: true, trim: true, minlength: 2, maxlength: 50 })
+    village: string;
 
     @Prop({ type: Object, default: null })
-    nid_front_image: Object | null;
-
-    @Prop({ type: Object, default: null })
-    nid_back_image: Object | null;
+    image: Object | null;
 
     @Prop({ type: String, enum: ['pending', 'approved', 'rejected', 'inactive'], default: 'pending' })
     status: 'pending' | 'approved' | 'rejected' | 'inactive';

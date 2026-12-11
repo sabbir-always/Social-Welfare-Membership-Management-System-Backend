@@ -37,9 +37,8 @@ export class MembersService {
                 district: payload.district,
                 upazila: payload.upazila,
                 union: payload.union,
-                member_image: payload.member_image,
-                nid_front_image: payload.nid_front_image,
-                nid_back_image: payload.nid_back_image,
+                village: payload.village,
+                image: payload.image,
                 created_by: created_by
             });
 
@@ -138,9 +137,8 @@ export class MembersService {
                 district: payload.district,
                 upazila: payload.upazila,
                 union: payload.union,
-                member_image: payload.member_image,
-                nid_front_image: payload.nid_front_image,
-                nid_back_image: payload.nid_back_image,
+                village: payload.village,
+                image: payload.image,
                 status: payload.status
             }, { new: true, runValidators: true });
 

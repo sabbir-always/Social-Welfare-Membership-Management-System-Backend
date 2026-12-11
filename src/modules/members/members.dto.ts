@@ -52,17 +52,13 @@ export class CreateMembersDto {
     @IsString() @IsNotEmpty() @MinLength(2) @MaxLength(50)
     union: string;
 
-    @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
-    @IsOptional() @IsObject()
-    member_image: object;
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+    @IsString() @IsNotEmpty() @MinLength(2) @MaxLength(50)
+    village: string;
 
     @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
     @IsOptional() @IsObject()
-    nid_front_image: object;
-
-    @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
-    @IsOptional() @IsObject()
-    nid_back_image: object;
+    image: object;
 }
 
 export class UpdateMembersDto extends PartialType(CreateMembersDto) {
