@@ -41,7 +41,7 @@ export class DonationsService {
         const { limit, page, search, donation_method } = query;
         const filter: QueryFilter<DonationsDocument> = {};
         try {
-            if (search) { filter.$or = [{ donor_name: { $regex: CreateSearchRegex(search), $options: 'i' } }, { phone: { $regex: CreateSearchRegex(search), $options: 'i' } }] }
+            if (search) { filter.$or = [{ donor_name: { $regex: CreateSearchRegex(search), $options: 'i' } }, { donor_phone: { $regex: CreateSearchRegex(search), $options: 'i' } }] }
             if (donation_method && ['cash', 'bkash', 'nagad', 'bank', 'other'].includes(donation_method)) { filter.donation_method = donation_method };
 
             const [response, count] = await Promise.all([

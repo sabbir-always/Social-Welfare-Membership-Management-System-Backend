@@ -4,7 +4,7 @@ import { CreateDistributionDto, DistributionQueryDto, UpdateDistributionDto } fr
 import { WelfarePrograms, WelfareProgramsDocument } from '../welfare-programs/welfare-programs.schema.js';
 import { Beneficiaries, BeneficiariesDocument } from '../beneficiaries/beneficiaries.schema.js';
 import { Distribution, DistributionDocument } from './distribution.schema.js';
-import { isObjectIdOrHexString, Model, QueryFilter } from 'mongoose';
+import { isObjectIdOrHexString, Model, QueryFilter, Types } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 
 @Injectable()
@@ -56,6 +56,8 @@ export class DistributionService {
         const { limit, page, programs_id, beneficiaries_id, distribution_type, status } = query;
         const filter: QueryFilter<DistributionDocument> = {};
         try {
+            if (programs_id) filter.programs_id = new Types.ObjectId(programs_id);
+            if (beneficiaries_id) filter.beneficiaries_id = new Types.ObjectId(beneficiaries_id);
             if (distribution_type && ['cash', 'food', 'housing', 'clothing', 'medicine', 'education', 'other'].includes(distribution_type)) { filter.distribution_type = distribution_type };
             if (status && ['pending', 'distributed', 'cancelled'].includes(status)) { filter.status = status };
 
@@ -110,8 +112,8 @@ export class DistributionService {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Distribution ID');
             const [findDistributionById, findBeneficiariesById, findWelfareProgramsById] = await Promise.all([
                 this.DistributionModel.findById(id).lean().exec(),
-                this.BeneficiariesModel.findById(id).lean().exec(),
-                this.WelfareProgramsModel.findById(id).lean().exec(),
+                this.BeneficiariesModel.findById(payload.beneficiaries_id).lean().exec(),
+                this.WelfareProgramsModel.findById(payload.programs_id).lean().exec(),
             ]);
 
             if (!findDistributionById) throw new NotFoundException('Distribution Not Found By ID');

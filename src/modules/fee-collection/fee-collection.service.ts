@@ -107,13 +107,12 @@ export class FeeCollectionService {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Fee Collection ID');
             const [findFeeCollectionById, findMembersById] = await Promise.all([
                 this.FeeCollectionModel.findById(id).lean().exec(),
-                payload.members_id ? this.MembersModel.findById(payload.members_id).lean().exec() : null
+                this.MembersModel.findById(payload.members_id).lean().exec()
             ]);
 
             if (!findFeeCollectionById) throw new NotFoundException('Fee Collection Not Found By ID');
             if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
             if (findMembersById.status !== 'approved') throw new ConflictException('Members Is Inactive, Activate It First');
-
 
             const response = await this.FeeCollectionModel.findByIdAndUpdate(id, {
                 date_and_time: payload.date_and_time ?? null,

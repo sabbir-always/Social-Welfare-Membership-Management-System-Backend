@@ -91,7 +91,7 @@ export class BeneficiariesService {
     async read(id: string) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Beneficiaries ID');
-            const [response, deneficiaries] = await Promise.all([
+            const [response, distributions] = await Promise.all([
                 this.BeneficiariesModel.findById(id).populate({ path: 'created_by', select: 'first_name last_name phone' }).lean().exec(),
                 this.DistributionModel.find({ beneficiaries_id: id }).populate({ path: 'distributed_by', select: 'first_name last_name phone' }).lean().exec()
             ]);
@@ -101,7 +101,7 @@ export class BeneficiariesService {
                 return {
                     success: true,
                     message: "Beneficiaries Fetched Success",
-                    payload: { ...response, deneficiaries: deneficiaries }
+                    payload: { ...response, distributions: distributions }
                 }
             }
         } catch (error: any) {

@@ -1,13 +1,17 @@
 import { BadRequestException, ConflictException, ForbiddenException, HttpException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { CreateFormattedDateOnly, CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/common.constants.js';
 import { CreateWelfareProgramsDto, UpdateWelfareProgramsDto, WelfareProgramsQueryDto } from './welfare-programs.dto.js';
+import { Distribution, DistributionDocument } from '../distribution/distribution.schema.js';
 import { WelfarePrograms, WelfareProgramsDocument } from './welfare-programs.schema.js';
 import { isObjectIdOrHexString, Model, QueryFilter } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 
 @Injectable()
 export class WelfareProgramsService {
-    constructor(@InjectModel(WelfarePrograms.name) private readonly WelfareProgramModel: Model<WelfareProgramsDocument>) { }
+    constructor(
+        @InjectModel(WelfarePrograms.name) private readonly WelfareProgramModel: Model<WelfareProgramsDocument>,
+        @InjectModel(Distribution.name) private readonly DistributionModel: Model<DistributionDocument>
+    ) { }
 
     async create(payload: CreateWelfareProgramsDto, created_by: string) {
         try {
@@ -45,6 +49,7 @@ export class WelfareProgramsService {
         try {
             if (search) { filter.$or = [{ program_name: { $regex: CreateSearchRegex(search), $options: 'i' } }] }
             if (program_types && ['education', 'health', 'food', 'clothing', 'housing', 'emergency', 'other'].includes(program_types)) { filter.program_types = program_types };
+            if (status && ['planned', 'ongoing', 'completed', 'cancelled'].includes(status)) { filter.status = status };
 
             const [response, count] = await Promise.all([
                 this.WelfareProgramModel.find(filter)
@@ -125,17 +130,21 @@ export class WelfareProgramsService {
     async remove(id: string) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Welfare Programs ID');
-            const findWelfareProgramById = await this.WelfareProgramModel.findById(id).lean().exec();
-            if (!findWelfareProgramById) throw new NotFoundException('Welfare Programs Not Found By ID');
-            const response = await this.WelfareProgramModel.findByIdAndDelete(id).lean().exec();
+            const response = await this.WelfareProgramModel.db.transaction(async (session) => {
+                const findWelfareProgramById = await this.WelfareProgramModel.findById(id).session(session).lean().exec();
+                if (!findWelfareProgramById) throw new NotFoundException('Welfare Programs Not Found By ID');
+
+                const deleteWelfareProgram = await this.WelfareProgramModel.findByIdAndDelete(id, { session }).lean().exec();
+                await this.DistributionModel.deleteMany({ programs_id: id }, { session }).exec();
+                return deleteWelfareProgram;
+            });
 
             if (response) {
                 return {
                     success: true,
-                    message: "Welfare Programs Deleted Success"
+                    message: "Welfare Programs With Distribution Deleted Success"
                 }
             }
-
         } catch (error: any) {
             if (error instanceof HttpException) throw error;
             throw new InternalServerErrorException(error.message ?? "Internal Server Error");
