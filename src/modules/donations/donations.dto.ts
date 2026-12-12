@@ -14,10 +14,10 @@ export class CreateDonationsDto {
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString() @IsNotEmpty() @MinLength(11) @MaxLength(11)
     @Matches(/^01[3-9]\d{8}$/, { message: 'Invalid Bangladeshi Phone Number' })
-    phone: string;
+    donor_phone: string;
 
     @Transform(({ value }) => typeof value === 'string' && value.trim() !== '' ? Number(value) : value)
-    @IsInt() @Min(0) @Max(10000000)
+    @IsInt() @Min(1) @Max(10000000)
     amount: number;
 
     @IsNotEmpty() @IsIn(['cash', 'bkash', 'nagad', 'bank', 'other'])

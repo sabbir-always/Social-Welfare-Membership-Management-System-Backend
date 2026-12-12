@@ -33,7 +33,7 @@ export class CreateBeneficiariesDto {
     beneficiary_categories: 'orphan' | 'widow' | 'disabled' | 'elderly' | 'poor_family' | 'student' | 'patient' | 'other';
 
     @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? Number(value) : value))
-    @IsInt() @Min(0) @Max(100)
+    @IsInt() @Min(1) @Max(100)
     family_members: number;
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
