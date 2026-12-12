@@ -26,8 +26,9 @@ export class CreateWelfareProgramsDto {
     @IsNotEmpty() @IsDateString()
     program_start_date: string;
 
+    @Transform(({ value }) => (typeof value === 'string' ? (value.trim() !== '' ? value.trim() : null) : value))
     @IsOptional() @IsDateString()
-    program_end_date: string;
+    program_end_date: string | null;
 }
 
 export class UpdateWelfareProgramsDto extends PartialType(CreateWelfareProgramsDto) {

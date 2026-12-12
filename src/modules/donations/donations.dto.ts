@@ -1,4 +1,4 @@
-import { IsDateString, IsIn, IsInt, IsMongoId, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { PaginationDto } from '../../common/dto/pagination.dto.js';
 import { Transform } from 'class-transformer';
 import { PartialType } from '@nestjs/swagger';
@@ -33,7 +33,7 @@ export class UpdateDonationsDto extends PartialType(CreateDonationsDto) {
     // status: 'pending' | 'completed' | 'failed' | 'refunded';
 }
 
-export class DonationsnQueryDto extends PaginationDto {
+export class DonationsQueryDto extends PaginationDto {
     @Transform(({ value }) => value === '' || value === null ? undefined : value)
     @IsOptional() @IsIn(['cash', 'bkash', 'nagad', 'bank', 'other'])
     donation_method?: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
