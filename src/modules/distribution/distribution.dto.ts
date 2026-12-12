@@ -36,6 +36,12 @@ export class UpdateDistributionDto extends PartialType(CreateDistributionDto) {
 }
 
 export class DistributionQueryDto extends PaginationDto {
+    @IsOptional() @IsString() @IsMongoId()
+    programs_id: string;
+
+    @IsOptional() @IsString() @IsMongoId()
+    beneficiaries_id: string;
+
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsIn(['cash', 'food', 'housing', 'clothing', 'medicine', 'education', 'other'])
     distribution_type?: 'cash' | 'food' | 'housing' | 'clothing' | 'medicine' | 'education' | 'other';
