@@ -37,6 +37,10 @@ export class UpdateWelfareProgramsDto extends PartialType(CreateWelfareProgramsD
 }
 
 export class WelfareProgramsQueryDto extends PaginationDto {
+    @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
+    @IsOptional() @IsString() @MaxLength(100)
+    search?: string;
+
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsIn(['education', 'health', 'food', 'clothing', 'housing', 'emergency', 'other'])
     program_types?: 'education' | 'health' | 'food' | 'clothing' | 'housing' | 'emergency' | 'other';

@@ -34,6 +34,10 @@ export class UpdateDonationsDto extends PartialType(CreateDonationsDto) {
 }
 
 export class DonationsQueryDto extends PaginationDto {
+    @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
+    @IsOptional() @IsString() @MaxLength(100)
+    search?: string;
+
     @Transform(({ value }) => value === '' || value === null ? undefined : value)
     @IsOptional() @IsIn(['cash', 'bkash', 'nagad', 'bank', 'other'])
     donation_method?: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';

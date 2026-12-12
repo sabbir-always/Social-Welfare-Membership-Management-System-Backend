@@ -86,7 +86,7 @@ export class MembersService {
             if (error instanceof HttpException) throw error;
             throw new InternalServerErrorException(error.message ?? "Internal Server Error");
         }
-    };
+    }
 
     async read(id: string) {
         try {
