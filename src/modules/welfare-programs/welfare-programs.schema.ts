@@ -25,8 +25,14 @@ export class WelfarePrograms {
     @Prop({ type: Date, required: true })
     program_start_date: Date;
 
+    @Prop({ type: String, default: null })
+    program_start_date_formatted: string | null;
+
     @Prop({ type: Date, default: null })
     program_end_date: Date | null;
+
+    @Prop({ type: String, default: null })
+    program_end_date_formatted: string | null;
 
     @Prop({ type: String, enum: ['planned', 'ongoing', 'completed', 'cancelled'], default: 'planned' })
     status: 'planned' | 'ongoing' | 'completed' | 'cancelled';

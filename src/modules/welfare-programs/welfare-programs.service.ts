@@ -23,7 +23,9 @@ export class WelfareProgramsService {
                 number_of_beneficiaries: payload.number_of_beneficiaries,
                 financial_budget: payload.financial_budget,
                 program_start_date: payload.program_start_date,
+                program_start_date_formatted: CreateFormattedDateOnly(payload.program_start_date) ?? null,
                 program_end_date: payload.program_end_date,
+                program_end_date_formatted: CreateFormattedDateOnly(payload.program_end_date) ?? null,
                 created_by: created_by
             });
 
@@ -108,7 +110,9 @@ export class WelfareProgramsService {
                 number_of_beneficiaries: payload.number_of_beneficiaries,
                 financial_budget: payload.financial_budget,
                 program_start_date: payload.program_start_date,
+                program_start_date_formatted: CreateFormattedDateOnly(payload.program_start_date) ?? null,
                 program_end_date: payload.program_end_date,
+                program_end_date_formatted: CreateFormattedDateOnly(payload.program_end_date) ?? null,
                 status: payload.status,
             }, { new: true, runValidators: true });
 
