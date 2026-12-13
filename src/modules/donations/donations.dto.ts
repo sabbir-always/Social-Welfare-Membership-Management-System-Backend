@@ -11,8 +11,8 @@ export class CreateDonationsDto {
     @IsString() @IsNotEmpty() @MinLength(2) @MaxLength(60)
     donor_name: string;
 
-    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
-    @IsString() @IsNotEmpty() @MinLength(11) @MaxLength(11)
+    @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
+    @IsOptional() @IsString() @MinLength(11) @MaxLength(11)
     @Matches(/^01[3-9]\d{8}$/, { message: 'Invalid Bangladeshi Phone Number' })
     donor_phone: string;
 

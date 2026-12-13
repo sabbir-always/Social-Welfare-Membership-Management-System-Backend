@@ -24,9 +24,11 @@ export class CreateAuthenticationDto {
     @Matches(/^01[3-9]\d{8}$/, { message: 'Invalid Bangladeshi Phone Number' })
     phone: string;
 
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(72)
     password: string;
 
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(72)
     confirm_password: string;
 }
