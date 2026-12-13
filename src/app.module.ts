@@ -17,7 +17,6 @@ import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { BeneficiariesModule } from './modules/beneficiaries/beneficiaries.module.js';
 import { WelfareProgramsModule } from './modules/welfare-programs/welfare-programs.module.js';
 import { ExpenseModule } from './modules/expense/expense.module.js';
-import { ReportsModule } from './modules/reports/reports.module.js';
 import { DonationsModule } from './modules/donations/donations.module.js';
 import { DistributionModule } from './modules/distribution/distribution.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -27,7 +26,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ConfigModule.forRoot({ isGlobal: true }),
     ThrottlerModule.forRoot({ throttlers: [{ name: 'default', ttl: 60000, limit: 60 }] }), // 1 minute e max 60 request
     MongooseModule.forRootAsync({ inject: [ConfigService], useFactory: (configService: ConfigService) => ({ uri: configService.getOrThrow<string>('MONGODB_URI') }) }),
-    AuthenticationModule, MembersModule, FeeCollectionModule, DashboardModule, BeneficiariesModule, WelfareProgramsModule, ExpenseModule, ReportsModule, DonationsModule, DistributionModule,
+    AuthenticationModule, MembersModule, FeeCollectionModule, DashboardModule, BeneficiariesModule, WelfareProgramsModule, ExpenseModule, DonationsModule, DistributionModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }, { provide: APP_GUARD, useClass: JwtAuthGuard }, { provide: APP_GUARD, useClass: RolesGuard }],

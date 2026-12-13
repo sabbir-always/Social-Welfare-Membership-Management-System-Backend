@@ -13,17 +13,9 @@ export class CreateDistributionDto {
     @IsString() @IsNotEmpty() @IsMongoId()
     beneficiaries_id: string;
 
-    @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-    @IsNotEmpty() @IsIn(['cash', 'food', 'housing', 'clothing', 'medicine', 'education', 'other'])
-    distribution_type: 'cash' | 'food' | 'housing' | 'clothing' | 'medicine' | 'education' | 'other';
-
     @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
-    @IsOptional() @IsString() @MaxLength(100)
-    item_name: string;
-
-    @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? Number(value) : value))
-    @IsInt() @Min(1) @Max(100)
-    quantity: number;
+    @IsNotEmpty() @IsString() @MaxLength(100)
+    distribution_items: string;
 
     @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
     @IsOptional() @IsString() @MaxLength(500)
@@ -41,10 +33,6 @@ export class DistributionQueryDto extends PaginationDto {
 
     @IsOptional() @IsString() @IsMongoId()
     beneficiaries_id: string;
-
-    @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-    @IsOptional() @IsIn(['cash', 'food', 'housing', 'clothing', 'medicine', 'education', 'other'])
-    distribution_type?: 'cash' | 'food' | 'housing' | 'clothing' | 'medicine' | 'education' | 'other';
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsIn(['pending', 'distributed', 'cancelled'])

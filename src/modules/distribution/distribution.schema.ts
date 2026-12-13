@@ -16,14 +16,8 @@ export class Distribution {
     @Prop({ type: Types.ObjectId, ref: 'Beneficiaries', required: true })
     beneficiaries_id: Types.ObjectId;
 
-    @Prop({ type: String, required: true, enum: ['cash', 'food', 'housing', 'clothing', 'medicine', 'education', 'other'] })
-    distribution_type: 'cash' | 'food' | 'housing' | 'clothing' | 'medicine' | 'education' | 'other';
-
-    @Prop({ type: String, trim: true, maxlength: 100, default: null })
-    item_name: string | null;
-
-    @Prop({ type: Number, min: 1, max: 100, default: 1 })
-    quantity: number;
+    @Prop({ type: String, required: true, trim: true, maxlength: 100, default: null })
+    distribution_items: string | null;
 
     @Prop({ type: String, enum: ['pending', 'distributed', 'cancelled'], default: 'pending' })
     status: 'pending' | 'distributed' | 'cancelled';

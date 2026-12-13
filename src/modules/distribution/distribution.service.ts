@@ -30,9 +30,7 @@ export class DistributionService {
                 date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
                 programs_id: payload.programs_id,
                 beneficiaries_id: payload.beneficiaries_id,
-                distribution_type: payload.distribution_type,
-                item_name: payload.item_name,
-                quantity: payload.quantity,
+                distribution_items: payload.distribution_items,
                 notes: payload.notes,
                 distributed_by: distributed_by
             });
@@ -53,18 +51,17 @@ export class DistributionService {
     }
 
     async show(query: DistributionQueryDto) {
-        const { limit, page, programs_id, beneficiaries_id, distribution_type, status } = query;
+        const { limit, page, programs_id, beneficiaries_id, status } = query;
         const filter: QueryFilter<DistributionDocument> = {};
         try {
             if (programs_id) filter.programs_id = new Types.ObjectId(programs_id);
             if (beneficiaries_id) filter.beneficiaries_id = new Types.ObjectId(beneficiaries_id);
-            if (distribution_type && ['cash', 'food', 'housing', 'clothing', 'medicine', 'education', 'other'].includes(distribution_type)) { filter.distribution_type = distribution_type };
             if (status && ['pending', 'distributed', 'cancelled'].includes(status)) { filter.status = status };
 
             const [response, count] = await Promise.all([
                 this.DistributionModel.find(filter)
                     .populate({ path: 'programs_id', select: 'program_name program_types' })
-                    .populate({ path: 'beneficiaries_id', select: 'first_name last_name phone' })
+                    .populate({ path: 'beneficiaries_id', select: 'first_name last_name phone beneficiary_categories' })
                     .populate({ path: 'distributed_by', select: 'first_name last_name phone' })
                     .sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean().exec(),
                 this.DistributionModel.countDocuments(filter)
@@ -90,7 +87,7 @@ export class DistributionService {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Distribution ID');
             const response = await this.DistributionModel.findById(id)
                 .populate({ path: 'programs_id', select: 'program_name program_types' })
-                .populate({ path: 'beneficiaries_id', select: 'first_name last_name phone' })
+                .populate({ path: 'beneficiaries_id', select: 'first_name last_name phone beneficiary_categories' })
                 .populate({ path: 'distributed_by', select: 'first_name last_name phone' }).lean().exec()
             if (!response) throw new NotFoundException('Distribution Not Found By ID');
 
@@ -125,9 +122,7 @@ export class DistributionService {
                 date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
                 programs_id: payload.programs_id,
                 beneficiaries_id: payload.beneficiaries_id,
-                distribution_type: payload.distribution_type,
-                item_name: payload.item_name,
-                quantity: payload.quantity,
+                distribution_items: payload.distribution_items,
                 notes: payload.notes,
                 status: payload.status
             }, { new: true, runValidators: true });
