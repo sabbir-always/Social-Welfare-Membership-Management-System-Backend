@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, HttpExcepti
 import { CreateFormattedDateOnly, CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/common.constants.js';
 import { FeeCollection, FeeCollectionDocument } from '../fee-collection/fee-collection.schema.js';
 import { CreateMembersDto, MembersQueryDto, UpdateMembersDto } from './members.dto.js';
+import { UploadImage } from '../../common/cloudinary/cloudinary.config.js';
 import { isObjectIdOrHexString, Model, QueryFilter } from 'mongoose';
 import { Members, MembersDocument } from './members.schema.js';
 import { InjectModel } from '@nestjs/mongoose';
@@ -13,7 +14,7 @@ export class MembersService {
         @InjectModel(FeeCollection.name) private readonly FeeCollectionModel: Model<FeeCollectionDocument>
     ) { }
 
-    async create(payload: CreateMembersDto, created_by: string) {
+    async create(payload: CreateMembersDto, image: Express.Multer.File, created_by: string,) {
         try {
             const [findExistsNid, findExistsPhone] = await Promise.all([
                 this.MembersModel.exists({ nid_number: payload.nid_number }),
@@ -22,6 +23,7 @@ export class MembersService {
 
             if (findExistsNid) throw new ConflictException('Nid already exists');
             if (findExistsPhone) throw new ConflictException('Phone already exists');
+            const uploadedImage = image ? await UploadImage(image, 'members') : undefined;
 
             const response = await this.MembersModel.create({
                 date_and_time: payload.date_and_time ?? null,
@@ -38,7 +40,7 @@ export class MembersService {
                 upazila: payload.upazila,
                 union: payload.union,
                 village: payload.village,
-                image: payload.image,
+                image: uploadedImage,
                 created_by: created_by
             });
 
@@ -110,7 +112,7 @@ export class MembersService {
         }
     }
 
-    async update(id: string, payload: UpdateMembersDto) {
+    async update(id: string, payload: UpdateMembersDto, image: Express.Multer.File) {
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Members ID');
             const [findMembersById, findExistsNid, findExistsPhone] = await Promise.all([
@@ -138,7 +140,6 @@ export class MembersService {
                 upazila: payload.upazila,
                 union: payload.union,
                 village: payload.village,
-                image: payload.image,
                 status: payload.status
             }, { new: true, runValidators: true });
 
