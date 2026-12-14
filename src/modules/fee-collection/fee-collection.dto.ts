@@ -17,9 +17,9 @@ export class CreateFeeCollectionDto {
     @IsNotEmpty() @IsIn(['cash', 'bkash', 'nagad', 'bank', 'other'])
     collection_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
 
-    @Transform(({ value }) => typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined)
+    @Transform(({ value }) => typeof value === 'string' ? (value.trim() !== '' ? value.trim() : null) : value)
     @IsOptional() @IsString() @MaxLength(200)
-    notes: string;
+    notes: string | null;
 }
 
 export class UpdateFeeCollectionDto extends PartialType(CreateFeeCollectionDto) {

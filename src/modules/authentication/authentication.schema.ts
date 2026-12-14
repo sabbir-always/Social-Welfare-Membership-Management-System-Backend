@@ -5,8 +5,8 @@ export type AuthenticationDocument = HydratedDocument<Authentication>;
 
 @Schema({ timestamps: true })
 export class Authentication {
-    @Prop({ type: Date, default: null })
-    date_and_time: Date | null;
+    @Prop({ type: Date, required: true })
+    date_and_time: Date;
 
     @Prop({ type: String, default: null })
     date_and_time_formatted: string | null;

@@ -42,9 +42,11 @@ export class UpdateAuthenticationDto extends PartialType(OmitType(CreateAuthenti
 }
 
 export class ChangePasswordDto {
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(72)
     old_password: string;
 
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString() @IsNotEmpty() @MinLength(6) @MaxLength(72)
     new_password: string;
 }
@@ -54,6 +56,7 @@ export class SigninDto {
     @IsString() @IsNotEmpty() @MinLength(1) @MaxLength(50)
     users: string;
 
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString() @IsNotEmpty() @MinLength(1)
     password: string;
 }

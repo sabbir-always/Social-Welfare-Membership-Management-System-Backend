@@ -19,7 +19,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         }
 
         const user = await this.AuthModel.findById(payload.sub).select('role status password_changed_time').lean().exec();
-        if (!user || user.status !== 'active') {
+        if (!user || user.status !== 'active' || user.role === 'anonymous') {
             throw new UnauthorizedException('Invalid or inactive account');
         }
 

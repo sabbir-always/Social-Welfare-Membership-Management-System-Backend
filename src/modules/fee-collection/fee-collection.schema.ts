@@ -5,7 +5,7 @@ export type FeeCollectionDocument = HydratedDocument<FeeCollection>;
 
 @Schema({ timestamps: true })
 export class FeeCollection {
-    @Prop({ type: Date, required: true, default: Date.now })
+    @Prop({ type: Date, required: true })
     date_and_time: Date | null;
 
     @Prop({ type: String, default: null })
@@ -23,7 +23,7 @@ export class FeeCollection {
     // @Prop({ type: String, enum: ['pending', 'completed', 'failed', 'refunded'], default: 'pending' })
     // status: 'pending' | 'completed' | 'failed' | 'refunded';
 
-    @Prop({ type: String, trim: true, maxlength: 500, default: null })
+    @Prop({ type: String, trim: true, maxlength: 200, default: null })
     notes: string | null;
 
     @Prop({ type: Types.ObjectId, ref: 'Authentication', default: null })

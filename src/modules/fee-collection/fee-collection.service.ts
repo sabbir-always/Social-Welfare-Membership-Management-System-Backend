@@ -55,7 +55,12 @@ export class FeeCollectionService {
             }
 
             if (collection_method && ['cash', 'bkash', 'nagad', 'bank', 'other'].includes(collection_method)) { filter.collection_method = collection_method };
-            if (date_from && date_to) { filter.date_and_time = { $gte: new Date(date_from), $lte: new Date(date_to) } }
+            if (date_from || date_to) {
+                const dateFilter: { $gte?: Date; $lte?: Date } = {};
+                if (date_from) dateFilter.$gte = new Date(date_from.length === 10 ? `${date_from}T00:00:00.000+06:00` : date_from);
+                if (date_to) dateFilter.$lte = new Date(date_to.length === 10 ? `${date_to}T23:59:59.999+06:00` : date_to);
+                filter.date_and_time = dateFilter;
+            }
 
             const [response, count] = await Promise.all([
                 this.FeeCollectionModel.find(filter)
@@ -107,16 +112,18 @@ export class FeeCollectionService {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Fee Collection ID');
             const [findFeeCollectionById, findMembersById] = await Promise.all([
                 this.FeeCollectionModel.findById(id).lean().exec(),
-                this.MembersModel.findById(payload.members_id).lean().exec()
+                payload.members_id ? this.MembersModel.findById(payload.members_id).lean().exec() : null
             ]);
 
             if (!findFeeCollectionById) throw new NotFoundException('Fee Collection Not Found By ID');
-            if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
-            if (findMembersById.status !== 'approved') throw new ConflictException('Members Is Inactive, Activate It First');
+            if (payload.members_id) {
+                if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
+                if (findMembersById.status !== 'approved') throw new ConflictException('Members Is Inactive, Activate It First');
+            }
 
             const response = await this.FeeCollectionModel.findByIdAndUpdate(id, {
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: payload.date_and_time ? CreateFormattedDateOnly(payload.date_and_time) : undefined,
                 members_id: payload.members_id,
                 amount: payload.amount,
                 collection_method: payload.collection_method,

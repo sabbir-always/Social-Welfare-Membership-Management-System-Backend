@@ -15,9 +15,16 @@ export class AuthenticationController {
         return this.Authentication.signin(payload);
     }
 
+    @Post() @Roles('superadmin', 'admin', 'agent')
     @Patch('change-password')
     changePassword(@Req() req: { user: { _id: string } }, @Body() payload: ChangePasswordDto) {
         return this.Authentication.changePassword(req.user._id, payload);
+    }
+
+    @Post() @Roles('superadmin', 'admin', 'agent')
+    @Get('profile')
+    profile(@Req() req: { user: { _id: string } }) {
+        return this.Authentication.profile(req.user._id);
     }
 
     @Post() @Roles('superadmin')

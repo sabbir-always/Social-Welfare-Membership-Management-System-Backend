@@ -29,8 +29,8 @@ export class AuthenticationService {
             }
 
             const response = await this.AuthenticationModel.create({
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                 first_name: payload.first_name,
                 last_name: payload.last_name,
                 email: payload.email,
@@ -122,7 +122,7 @@ export class AuthenticationService {
 
             const response = await this.AuthenticationModel.findByIdAndUpdate(id, {
                 date_and_time: payload.date_and_time,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
+                date_and_time_formatted: payload.date_and_time ? CreateFormattedDateOnly(payload.date_and_time) : undefined,
                 first_name: payload.first_name,
                 last_name: payload.last_name,
                 email: payload.email,
@@ -167,6 +167,26 @@ export class AuthenticationService {
         }
     }
 
+    async profile(id: string) {
+        try {
+            if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Users ID');
+            const response = await this.AuthenticationModel.findById(id).lean().exec();
+            if (!response) throw new NotFoundException('Users Not Found By ID');
+
+            if (response) {
+                return {
+                    success: true,
+                    message: "Profile Fetched Success",
+                    payload: response
+                }
+            }
+
+        } catch (error: any) {
+            if (error instanceof HttpException) throw error;
+            throw new InternalServerErrorException(error.message ?? "Internal Server Error");
+        }
+    }
+
     async signin(payload: SigninDto) {
         try {
             const findByUsers = await this.AuthenticationModel.findOne({ $or: [{ email: payload.users }, { phone: payload.users }] }).select('+password').lean().exec();
@@ -174,8 +194,7 @@ export class AuthenticationService {
 
             const isPasswordMatch = await bcrypt.compare(payload.password, findByUsers.password);
             if (!isPasswordMatch) throw new UnauthorizedException('Invalid Credentials. Please Try Again');
-            if (findByUsers.status !== 'active') throw new ForbiddenException('Your account is inactive. Please contact the administrator.');
-
+            if (findByUsers.status !== 'active' || findByUsers.role === 'anonymous') throw new ForbiddenException('Your account is inactive. Please contact the administrator.');
             const CREATE_ACCESS_TOKEN = await this.jwtService.signAsync({ sub: String(findByUsers._id) });
 
             return {

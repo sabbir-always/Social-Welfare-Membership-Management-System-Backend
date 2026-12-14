@@ -24,9 +24,9 @@ export class CreateMembersDto {
     @IsNotEmpty() @IsIn(['male', 'female', 'other'])
     gender: 'male' | 'female' | 'other';
 
-    @Transform(({ value }) => (value === '' || value === null ? undefined : value))
+    @Transform(({ value }) => (value === '' || value === null ? null : value))
     @IsOptional() @IsIn(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])
-    blood_group: 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
+    blood_group: 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-' | null;
 
     @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
     @IsString() @IsNotEmpty() @Matches(/^(\d{10}|\d{13}|\d{17})$/, { message: 'NID must be 10, 13 or 17 digits' })

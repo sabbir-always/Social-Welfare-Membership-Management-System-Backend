@@ -31,15 +31,20 @@ export const UploadImage = async (file: Express.Multer.File | undefined, folder:
         throw new BadRequestException('Cloudinary Folder Is Required');
     }
 
+    let buffer: Buffer;
     try {
-        const buffer = await sharp(file.buffer).rotate().resize({ width: 800, height: 800, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+        buffer = await sharp(file.buffer).rotate().resize({ width: 800, height: 800, fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+    } catch {
+        throw new BadRequestException('Invalid Image File');
+    }
+
+    try {
         return await new Promise<UploadApiResponse>((resolve, reject) => {
             cloudinary.uploader.upload_stream({ folder: folder.trim(), resource_type: 'image' }, (error, response) => {
                 if (error || !response) { return reject(error ?? new Error('Image Upload Failed')) }
                 resolve(response);
             }).end(buffer);
         });
-        
     } catch (error) {
         console.error('Cloudinary Upload Error:', error);
         throw new InternalServerErrorException('Image Upload Failed');
