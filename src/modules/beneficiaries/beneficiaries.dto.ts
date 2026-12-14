@@ -53,10 +53,6 @@ export class CreateBeneficiariesDto {
     village: string;
 
     @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
-    @IsOptional() @IsObject()
-    image: object;
-
-    @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
     @IsOptional() @IsString() @MaxLength(500)
     notes: string;
 }

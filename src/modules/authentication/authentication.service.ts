@@ -129,7 +129,7 @@ export class AuthenticationService {
                 phone: payload.phone,
                 role: payload.role,
                 status: payload.status
-            }, { new: true, runValidators: true });
+            }, { returnDocument: 'after', runValidators: true });
 
             if (response) {
                 return {
@@ -204,7 +204,7 @@ export class AuthenticationService {
             const response = await this.AuthenticationModel.findByIdAndUpdate(id, {
                 password: payload.new_password,
                 password_changed_time: new Date()
-            }, { new: true, runValidators: true });
+            }, { returnDocument: 'after', runValidators: true });
 
             if (response) {
                 return {

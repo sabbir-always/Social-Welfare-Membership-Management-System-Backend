@@ -121,7 +121,7 @@ export class FeeCollectionService {
                 amount: payload.amount,
                 collection_method: payload.collection_method,
                 notes: payload.notes
-            }, { new: true, runValidators: true });
+            }, { returnDocument: 'after', runValidators: true });
 
             if (response) {
                 return {

@@ -125,7 +125,7 @@ export class DistributionService {
                 distribution_items: payload.distribution_items,
                 notes: payload.notes,
                 status: payload.status
-            }, { new: true, runValidators: true });
+            }, { returnDocument: 'after', runValidators: true });
 
             if (response) {
                 return {

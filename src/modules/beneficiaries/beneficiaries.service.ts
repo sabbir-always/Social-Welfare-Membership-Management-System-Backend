@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, HttpExcepti
 import { CreateFormattedDateOnly, CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/common.constants.js';
 import { BeneficiariesQueryDto, CreateBeneficiariesDto, UpdateBeneficiariesDto } from './beneficiaries.dto.js';
 import { Distribution, DistributionDocument } from '../distribution/distribution.schema.js';
+import { DeleteImage, UploadImage } from '../../common/cloudinary/cloudinary.config.js';
 import { Beneficiaries, BeneficiariesDocument } from './beneficiaries.schema.js';
 import { isObjectIdOrHexString, Model, QueryFilter } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
@@ -13,7 +14,9 @@ export class BeneficiariesService {
         @InjectModel(Distribution.name) private readonly DistributionModel: Model<DistributionDocument>
     ) { }
 
-    async create(payload: CreateBeneficiariesDto, created_by: string) {
+    async create(payload: CreateBeneficiariesDto, image: Express.Multer.File, created_by: string) {
+        let uploaded: Awaited<ReturnType<typeof UploadImage>>;
+
         try {
             const [findExistsNid, findExistsPhone] = await Promise.all([
                 this.BeneficiariesModel.exists({ nid_number: payload.nid_number }),
@@ -22,6 +25,7 @@ export class BeneficiariesService {
 
             if (findExistsNid) throw new ConflictException('Nid already exists');
             if (findExistsPhone) throw new ConflictException('Phone already exists');
+            uploaded = await UploadImage(image, 'beneficiaries');
 
             const response = await this.BeneficiariesModel.create({
                 date_and_time: payload.date_and_time ?? null,
@@ -38,7 +42,7 @@ export class BeneficiariesService {
                 union: payload.union,
                 village: payload.village,
                 notes: payload.notes,
-                image: payload.image,
+                image: uploaded,
                 created_by: created_by
             });
 
@@ -51,6 +55,7 @@ export class BeneficiariesService {
             }
 
         } catch (error: any) {
+            if (uploaded?.public_id) await DeleteImage(uploaded.public_id).catch(() => undefined);
             if (error instanceof HttpException) throw error;
             try { MongooseExceptionError(error) } catch (err) { if (err instanceof HttpException) throw err }
             throw new InternalServerErrorException(error.message ?? "Internal Server Error");
@@ -110,7 +115,9 @@ export class BeneficiariesService {
         }
     }
 
-    async update(id: string, payload: UpdateBeneficiariesDto) {
+    async update(id: string, payload: UpdateBeneficiariesDto, image: Express.Multer.File) {
+        let uploaded: Awaited<ReturnType<typeof UploadImage>>;
+
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Beneficiaries ID');
             const [findBeneficiariesById, findExistsNid, findExistsPhone] = await Promise.all([
@@ -122,6 +129,7 @@ export class BeneficiariesService {
             if (!findBeneficiariesById) throw new NotFoundException('Beneficiaries Not Found By ID');
             if (findExistsNid) throw new ConflictException('NID Already Exists');
             if (findExistsPhone) throw new ConflictException('Phone Already Exists');
+            uploaded = await UploadImage(image, 'beneficiaries');
 
             const response = await this.BeneficiariesModel.findByIdAndUpdate(id, {
                 date_and_time: payload.date_and_time ?? null,
@@ -138,11 +146,14 @@ export class BeneficiariesService {
                 union: payload.union,
                 village: payload.village,
                 notes: payload.notes,
-                image: payload.image,
+                image: uploaded,
                 status: payload.status
-            }, { new: true, runValidators: true });
+            }, { returnDocument: 'after', runValidators: true });
 
             if (response) {
+                if (uploaded && findBeneficiariesById.image?.public_id) {
+                    await DeleteImage(findBeneficiariesById.image.public_id).catch(() => undefined);
+                }
                 return {
                     success: true,
                     message: "Beneficiaries Updated Success",
@@ -151,6 +162,7 @@ export class BeneficiariesService {
             }
 
         } catch (error: any) {
+            if (uploaded?.public_id) await DeleteImage(uploaded.public_id).catch(() => undefined);
             if (error instanceof HttpException) throw error;
             try { MongooseExceptionError(error) } catch (err) { if (err instanceof HttpException) throw err }
             throw new InternalServerErrorException(error.message ?? "Internal Server Error");
@@ -171,6 +183,7 @@ export class BeneficiariesService {
             });
 
             if (response) {
+                await DeleteImage(response.image?.public_id).catch(() => undefined);
                 return {
                     success: true,
                     message: "Beneficiaries With Distribution Deleted Success"

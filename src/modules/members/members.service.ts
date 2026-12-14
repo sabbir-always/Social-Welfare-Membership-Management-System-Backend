@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, HttpExcepti
 import { CreateFormattedDateOnly, CreatePagination, CreateSearchRegex, MongooseExceptionError } from '../../common/constants/common.constants.js';
 import { FeeCollection, FeeCollectionDocument } from '../fee-collection/fee-collection.schema.js';
 import { CreateMembersDto, MembersQueryDto, UpdateMembersDto } from './members.dto.js';
-import { UploadImage } from '../../common/cloudinary/cloudinary.config.js';
+import { DeleteImage, UploadImage } from '../../common/cloudinary/cloudinary.config.js';
 import { isObjectIdOrHexString, Model, QueryFilter } from 'mongoose';
 import { Members, MembersDocument } from './members.schema.js';
 import { InjectModel } from '@nestjs/mongoose';
@@ -15,6 +15,8 @@ export class MembersService {
     ) { }
 
     async create(payload: CreateMembersDto, image: Express.Multer.File, created_by: string,) {
+        let uploaded: Awaited<ReturnType<typeof UploadImage>>;
+
         try {
             const [findExistsNid, findExistsPhone] = await Promise.all([
                 this.MembersModel.exists({ nid_number: payload.nid_number }),
@@ -23,7 +25,7 @@ export class MembersService {
 
             if (findExistsNid) throw new ConflictException('Nid already exists');
             if (findExistsPhone) throw new ConflictException('Phone already exists');
-            const uploadedImage = image ? await UploadImage(image, 'members') : undefined;
+            uploaded = await UploadImage(image, 'members');
 
             const response = await this.MembersModel.create({
                 date_and_time: payload.date_and_time ?? null,
@@ -40,7 +42,7 @@ export class MembersService {
                 upazila: payload.upazila,
                 union: payload.union,
                 village: payload.village,
-                image: uploadedImage,
+                image: uploaded,
                 created_by: created_by
             });
 
@@ -53,6 +55,7 @@ export class MembersService {
             }
 
         } catch (error: any) {
+            if (uploaded?.public_id) await DeleteImage(uploaded.public_id).catch(() => undefined);
             if (error instanceof HttpException) throw error;
             try { MongooseExceptionError(error) } catch (err) { if (err instanceof HttpException) throw err }
             throw new InternalServerErrorException(error.message ?? "Internal Server Error");
@@ -113,6 +116,8 @@ export class MembersService {
     }
 
     async update(id: string, payload: UpdateMembersDto, image: Express.Multer.File) {
+        let uploaded: Awaited<ReturnType<typeof UploadImage>>;
+
         try {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Members ID');
             const [findMembersById, findExistsNid, findExistsPhone] = await Promise.all([
@@ -124,6 +129,7 @@ export class MembersService {
             if (!findMembersById) throw new NotFoundException('Members Not Found By ID');
             if (findExistsNid) throw new ConflictException('NID Already Exists');
             if (findExistsPhone) throw new ConflictException('Phone Already Exists');
+            uploaded = await UploadImage(image, 'members');
 
             const response = await this.MembersModel.findByIdAndUpdate(id, {
                 date_and_time: payload.date_and_time ?? null,
@@ -140,10 +146,14 @@ export class MembersService {
                 upazila: payload.upazila,
                 union: payload.union,
                 village: payload.village,
+                image: uploaded,
                 status: payload.status
-            }, { new: true, runValidators: true });
+            }, { returnDocument: 'after', runValidators: true });
 
             if (response) {
+                if (uploaded && findMembersById.image?.public_id) {
+                    await DeleteImage(findMembersById.image.public_id).catch(() => undefined);
+                }
                 return {
                     success: true,
                     message: "Members Updated Success",
@@ -152,6 +162,7 @@ export class MembersService {
             }
 
         } catch (error: any) {
+            if (uploaded?.public_id) await DeleteImage(uploaded.public_id).catch(() => undefined);
             if (error instanceof HttpException) throw error;
             try { MongooseExceptionError(error) } catch (err) { if (err instanceof HttpException) throw err }
             throw new InternalServerErrorException(error.message ?? "Internal Server Error");
@@ -173,6 +184,7 @@ export class MembersService {
             });
 
             if (response) {
+                await DeleteImage(response.image?.public_id).catch(() => undefined);
                 return {
                     success: true,
                     message: "Members With Fee Collection Deleted Success"

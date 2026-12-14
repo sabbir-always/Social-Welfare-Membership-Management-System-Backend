@@ -46,8 +46,8 @@ export class Members {
     @Prop({ type: String, required: true, trim: true, minlength: 2, maxlength: 50 })
     village: string;
 
-    @Prop({ type: Object, default: null })
-    image: Object | null;
+    @Prop({ type: { public_id: String, secure_url: String }, _id: false, default: null })
+    image: { public_id: string; secure_url: string } | null;
 
     @Prop({ type: String, enum: ['pending', 'approved', 'rejected', 'inactive'], default: 'pending' })
     status: 'pending' | 'approved' | 'rejected' | 'inactive';

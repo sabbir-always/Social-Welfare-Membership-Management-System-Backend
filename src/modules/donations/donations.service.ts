@@ -101,7 +101,7 @@ export class DonationsService {
                 amount: payload.amount,
                 donation_method: payload.donation_method,
                 notes: payload.notes
-            }, { new: true, runValidators: true });
+            }, { returnDocument: 'after', runValidators: true });
 
             if (response) {
                 return {

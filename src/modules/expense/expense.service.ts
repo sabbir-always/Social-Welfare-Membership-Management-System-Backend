@@ -101,7 +101,7 @@ export class ExpenseService {
                 amount: payload.amount,
                 expense_method: payload.expense_method,
                 notes: payload.notes
-            }, { new: true, runValidators: true });
+            }, { returnDocument: 'after', runValidators: true });
 
             if (response) {
                 return {

@@ -114,7 +114,7 @@ export class WelfareProgramsService {
                 program_end_date: payload.program_end_date,
                 program_end_date_formatted: CreateFormattedDateOnly(payload.program_end_date) ?? null,
                 status: payload.status,
-            }, { new: true, runValidators: true });
+            }, { returnDocument: 'after', runValidators: true });
 
             if (response) {
                 return {
