@@ -37,7 +37,7 @@ export class AuthenticationService {
                 phone: payload.phone,
                 password: payload.password
             });
-            const { password, ...safe } = response.toObject();
+            const { password: password, ...safe } = response.toObject();
             if (response) {
                 return {
                     success: true,
@@ -190,10 +190,11 @@ export class AuthenticationService {
     async signin(payload: SigninDto) {
         try {
             const findByUsers = await this.AuthenticationModel.findOne({ $or: [{ email: payload.users }, { phone: payload.users }] }).select('+password').lean().exec();
-            if (!findByUsers) throw new UnauthorizedException('Invalid Credentials. Please Try Again');
 
-            const isPasswordMatch = await bcrypt.compare(payload.password, findByUsers.password);
-            if (!isPasswordMatch) throw new UnauthorizedException('Invalid Credentials. Please Try Again');
+            const DUMMY_HASH = bcrypt.hashSync('dummy_password_for_timing', 10);
+            const isPasswordMatch = await bcrypt.compare(payload.password, findByUsers?.password ?? DUMMY_HASH);
+            if (!findByUsers || !isPasswordMatch) throw new UnauthorizedException('Invalid Credentials. Please Try Again');
+
             if (findByUsers.status !== 'active' || findByUsers.role === 'anonymous') throw new ForbiddenException('Your account is inactive. Please contact the administrator.');
             const CREATE_ACCESS_TOKEN = await this.jwtService.signAsync({ sub: String(findByUsers._id) });
 

@@ -15,7 +15,7 @@ export class AuthenticationController {
         return this.Authentication.signin(payload);
     }
 
-    @Post() @Patch('change-password') @Roles('superadmin', 'admin', 'agent')
+    @Patch('change-password') @Roles('superadmin', 'admin', 'agent')
     changePassword(@Req() req: { user: { _id: string } }, @Body() payload: ChangePasswordDto) {
         return this.Authentication.changePassword(req.user._id, payload);
     }
