@@ -6,7 +6,7 @@ export type FeeCollectionDocument = HydratedDocument<FeeCollection>;
 @Schema({ timestamps: true })
 export class FeeCollection {
     @Prop({ type: Date, required: true })
-    date_and_time: Date | null;
+    date_and_time: Date;
 
     @Prop({ type: String, default: null })
     date_and_time_formatted: string | null;

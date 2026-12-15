@@ -4,8 +4,8 @@ export type BeneficiariesDocument = HydratedDocument<Beneficiaries>;
 
 @Schema({ timestamps: true })
 export class Beneficiaries {
-    @Prop({ type: Date, required: true, default: Date.now })
-    date_and_time: Date | null;
+    @Prop({ type: Date, required: true })
+    date_and_time: Date;
 
     @Prop({ type: String, default: null })
     date_and_time_formatted: string | null;
@@ -46,7 +46,7 @@ export class Beneficiaries {
     @Prop({ type: { public_id: String, secure_url: String }, _id: false, default: null })
     image: { public_id: string; secure_url: string } | null;
 
-    @Prop({ type: String, trim: true, maxlength: 500, default: null })
+    @Prop({ type: String, trim: true, maxlength: 200, default: null })
     notes: string | null;
 
     @Prop({ type: String, enum: ['pending', 'approved', 'rejected', 'inactive'], default: 'pending' })

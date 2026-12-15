@@ -52,9 +52,9 @@ export class CreateBeneficiariesDto {
     @IsString() @IsNotEmpty() @MinLength(2) @MaxLength(50)
     village: string;
 
-    @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
-    @IsOptional() @IsString() @MaxLength(500)
-    notes: string;
+    @Transform(({ value }) => (typeof value === 'string' ? (value.trim() !== '' ? value.trim() : null) : value))
+    @IsOptional() @IsString() @MaxLength(200)
+    notes: string | null;
 }
 
 export class UpdateBeneficiariesDto extends PartialType(CreateBeneficiariesDto) {

@@ -21,8 +21,8 @@ export class FeeCollectionService {
             if (findMembersById.status !== 'approved') throw new ConflictException('Members Is Inactive, Activate It First');
 
             const response = await this.FeeCollectionModel.create({
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                 members_id: payload.members_id,
                 amount: payload.amount,
                 collection_method: payload.collection_method,
@@ -56,10 +56,11 @@ export class FeeCollectionService {
 
             if (collection_method && ['cash', 'bkash', 'nagad', 'bank', 'other'].includes(collection_method)) { filter.collection_method = collection_method };
             if (date_from || date_to) {
-                const dateFilter: { $gte?: Date; $lte?: Date } = {};
-                if (date_from) dateFilter.$gte = new Date(date_from.length === 10 ? `${date_from}T00:00:00.000+06:00` : date_from);
-                if (date_to) dateFilter.$lte = new Date(date_to.length === 10 ? `${date_to}T23:59:59.999+06:00` : date_to);
-                filter.date_and_time = dateFilter;
+                const dateOnly = /^\d{4}-\d{2}-\d{2}$/;
+                const from = date_from ? new Date(dateOnly.test(date_from) ? `${date_from}T00:00:00.000+06:00` : date_from) : undefined;
+                const to = date_to ? new Date(dateOnly.test(date_to) ? `${date_to}T23:59:59.999+06:00` : date_to) : undefined;
+                if ((from && isNaN(from.getTime())) || (to && isNaN(to.getTime()))) throw new BadRequestException('Invalid date range');
+                filter.date_and_time = { ...(from && { $gte: from }), ...(to && { $lte: to }) };
             }
 
             const [response, count] = await Promise.all([

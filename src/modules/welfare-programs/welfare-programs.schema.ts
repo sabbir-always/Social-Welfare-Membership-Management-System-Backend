@@ -4,8 +4,8 @@ export type WelfareProgramsDocument = HydratedDocument<WelfarePrograms>;
 
 @Schema({ timestamps: true })
 export class WelfarePrograms {
-    @Prop({ type: Date, required: true, default: Date.now })
-    date_and_time: Date | null;
+    @Prop({ type: Date, required: true})
+    date_and_time: Date;
 
     @Prop({ type: String, default: null })
     date_and_time_formatted: string | null;

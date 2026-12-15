@@ -11,10 +11,10 @@ export class CreateDonationsDto {
     @IsString() @IsNotEmpty() @MinLength(2) @MaxLength(60)
     donor_name: string;
 
-    @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
+    @Transform(({ value }) => (typeof value === 'string' ? (value.trim() !== '' ? value.trim() : null) : value))
     @IsOptional() @IsString() @MinLength(11) @MaxLength(11)
     @Matches(/^01[3-9]\d{8}$/, { message: 'Invalid Bangladeshi Phone Number' })
-    donor_phone: string;
+    donor_phone: string | null;
 
     @Transform(({ value }) => typeof value === 'string' && value.trim() !== '' ? Number(value) : value)
     @IsInt() @Min(1) @Max(10000000)
@@ -23,9 +23,9 @@ export class CreateDonationsDto {
     @IsNotEmpty() @IsIn(['cash', 'bkash', 'nagad', 'bank', 'other'])
     donation_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
 
-    @Transform(({ value }) => typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined)
-    @IsOptional() @IsString() @MaxLength(500)
-    notes: string;
+    @Transform(({ value }) => (typeof value === 'string' ? (value.trim() !== '' ? value.trim() : null) : value))
+    @IsOptional() @IsString() @MaxLength(200)
+    notes: string | null;
 }
 
 export class UpdateDonationsDto extends PartialType(CreateDonationsDto) {

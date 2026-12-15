@@ -28,8 +28,8 @@ export class BeneficiariesService {
             uploaded = await UploadImage(image, 'beneficiaries');
 
             const response = await this.BeneficiariesModel.create({
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                 first_name: payload.first_name,
                 last_name: payload.last_name,
                 phone: payload.phone,
@@ -132,8 +132,8 @@ export class BeneficiariesService {
             uploaded = await UploadImage(image, 'beneficiaries');
 
             const response = await this.BeneficiariesModel.findByIdAndUpdate(id, {
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: payload.date_and_time ? CreateFormattedDateOnly(payload.date_and_time) : undefined,
                 first_name: payload.first_name,
                 last_name: payload.last_name,
                 phone: payload.phone,
@@ -176,7 +176,8 @@ export class BeneficiariesService {
             const response = await this.BeneficiariesModel.db.transaction(async (session) => {
                 const findBeneficiariesById = await this.BeneficiariesModel.findById(id).session(session).lean().exec();
                 if (!findBeneficiariesById) throw new NotFoundException('Beneficiaries Not Found By ID');
-
+                if (findBeneficiariesById.status !== 'rejected') throw new ForbiddenException('Only rejected beneficiaries can be deleted.');
+                
                 const deleteBeneficiaries = await this.BeneficiariesModel.findByIdAndDelete(id, { session }).lean().exec();
                 await this.DistributionModel.deleteMany({ beneficiaries_id: id }, { session }).exec();
                 return deleteBeneficiaries;

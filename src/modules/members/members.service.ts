@@ -28,8 +28,8 @@ export class MembersService {
             uploaded = await UploadImage(image, 'members');
 
             const response = await this.MembersModel.create({
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                 first_name: payload.first_name,
                 last_name: payload.last_name,
                 phone: payload.phone,

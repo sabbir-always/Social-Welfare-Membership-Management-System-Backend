@@ -23,11 +23,13 @@ export class DistributionService {
             ])
 
             if (!findBeneficiariesById) throw new NotFoundException('Beneficiaries Not Found By ID');
+            if (findBeneficiariesById.status !== 'approved') throw new ConflictException('Beneficiary Is Not Approved');
             if (!findWelfareProgramById) throw new NotFoundException('Welfare Programs Not Found By ID');
+            if (['cancelled', 'completed'].includes(findWelfareProgramById.status)) throw new ConflictException('Welfare Program Is Closed');
 
             const response = await this.DistributionModel.create({
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                 programs_id: payload.programs_id,
                 beneficiaries_id: payload.beneficiaries_id,
                 distribution_items: payload.distribution_items,
@@ -109,17 +111,17 @@ export class DistributionService {
             if (!isObjectIdOrHexString(id)) throw new BadRequestException('Invalid Distribution ID');
             const [findDistributionById, findBeneficiariesById, findWelfareProgramsById] = await Promise.all([
                 this.DistributionModel.findById(id).lean().exec(),
-                this.BeneficiariesModel.findById(payload.beneficiaries_id).lean().exec(),
-                this.WelfareProgramsModel.findById(payload.programs_id).lean().exec(),
+                payload.beneficiaries_id ? this.BeneficiariesModel.findById(payload.beneficiaries_id).lean().exec() : null,
+                payload.programs_id ? this.WelfareProgramsModel.findById(payload.programs_id).lean().exec() : null,
             ]);
 
             if (!findDistributionById) throw new NotFoundException('Distribution Not Found By ID');
-            if (!findBeneficiariesById) throw new NotFoundException('Beneficiaries Not Found By ID');
-            if (!findWelfareProgramsById) throw new NotFoundException('WelfarePrograms Not Found By ID');
+            if (payload.beneficiaries_id && !findBeneficiariesById) throw new NotFoundException('Beneficiaries Not Found By ID');
+            if (payload.programs_id && !findWelfareProgramsById) throw new NotFoundException('WelfarePrograms Not Found By ID');
 
             const response = await this.DistributionModel.findByIdAndUpdate(id, {
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: payload.date_and_time ? CreateFormattedDateOnly(payload.date_and_time) : undefined,
                 programs_id: payload.programs_id,
                 beneficiaries_id: payload.beneficiaries_id,
                 distribution_items: payload.distribution_items,

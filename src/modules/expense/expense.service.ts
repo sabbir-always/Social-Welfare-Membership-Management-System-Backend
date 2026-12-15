@@ -12,8 +12,8 @@ export class ExpenseService {
     async create(payload: CreateExpenseDto, created_by: string) {
         try {
             const response = await this.ExpenseModel.create({
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                 expense_name: payload.expense_name,
                 expense_type: payload.expense_type,
                 amount: payload.amount,
@@ -41,7 +41,7 @@ export class ExpenseService {
         const { limit, page, search, expense_method } = query;
         const filter: QueryFilter<ExpenseDocument> = {};
         try {
-            if (search) { filter.$or = [{ expense_name: { $regex: CreateSearchRegex(search), $options: 'i' } }] }
+            if (search) { filter.$or = [{ expense_name: { $regex: CreateSearchRegex(search), $options: 'i' } }, { expense_type: { $regex: CreateSearchRegex(search), $options: 'i' } }] };
             if (expense_method && ['cash', 'bkash', 'nagad', 'bank', 'other'].includes(expense_method)) { filter.expense_method = expense_method };
 
             const [response, count] = await Promise.all([
@@ -94,8 +94,8 @@ export class ExpenseService {
             if (!findExpenseById) throw new NotFoundException('Expense Not Found By ID');
 
             const response = await this.ExpenseModel.findByIdAndUpdate(id, {
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: payload.date_and_time ? CreateFormattedDateOnly(payload.date_and_time) : undefined,
                 expense_name: payload.expense_name,
                 expense_type: payload.expense_type,
                 amount: payload.amount,

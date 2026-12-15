@@ -22,9 +22,9 @@ export class CreateExpenseDto {
     @IsNotEmpty() @IsIn(['cash', 'bkash', 'nagad', 'bank', 'other'])
     expense_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
 
-    @Transform(({ value }) => typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined)
-    @IsOptional() @IsString() @MaxLength(500)
-    notes: string;
+    @Transform(({ value }) => (typeof value === 'string' ? (value.trim() !== '' ? value.trim() : null) : value))
+    @IsOptional() @IsString() @MaxLength(200)
+    notes: string | null;
 }
 
 export class UpdateExpenseDto extends PartialType(CreateExpenseDto) { }

@@ -17,9 +17,9 @@ export class CreateDistributionDto {
     @IsNotEmpty() @IsString() @MaxLength(100)
     distribution_items: string;
 
-    @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined))
-    @IsOptional() @IsString() @MaxLength(500)
-    notes: string;
+    @Transform(({ value }) => (typeof value === 'string' ? (value.trim() !== '' ? value.trim() : null) : value))
+    @IsOptional() @IsString() @MaxLength(200)
+    notes: string | null;
 }
 
 export class UpdateDistributionDto extends PartialType(CreateDistributionDto) {
@@ -28,11 +28,13 @@ export class UpdateDistributionDto extends PartialType(CreateDistributionDto) {
 }
 
 export class DistributionQueryDto extends PaginationDto {
+    @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsString() @IsMongoId()
-    programs_id: string;
+    programs_id?: string;
 
+    @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsString() @IsMongoId()
-    beneficiaries_id: string;
+    beneficiaries_id?: string;
 
     @Transform(({ value }) => (value === '' || value === null ? undefined : value))
     @IsOptional() @IsIn(['pending', 'distributed', 'cancelled'])

@@ -15,17 +15,21 @@ export class WelfareProgramsService {
 
     async create(payload: CreateWelfareProgramsDto, created_by: string) {
         try {
+            if (payload.program_end_date && new Date(payload.program_end_date) < new Date(payload.program_start_date)) {
+                throw new BadRequestException('Program end date cannot be before start date');
+            }
+
             const response = await this.WelfareProgramModel.create({
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                 program_name: payload.program_name,
                 program_types: payload.program_types,
                 number_of_beneficiaries: payload.number_of_beneficiaries,
                 financial_budget: payload.financial_budget,
                 program_start_date: payload.program_start_date,
-                program_start_date_formatted: CreateFormattedDateOnly(payload.program_start_date) ?? null,
+                program_start_date_formatted: CreateFormattedDateOnly(payload.program_start_date),
                 program_end_date: payload.program_end_date,
-                program_end_date_formatted: CreateFormattedDateOnly(payload.program_end_date) ?? null,
+                program_end_date_formatted: CreateFormattedDateOnly(payload.program_end_date),
                 created_by: created_by
             });
 
@@ -102,17 +106,23 @@ export class WelfareProgramsService {
             const findWelfareProgramById = await this.WelfareProgramModel.findById(id).lean().exec();
             if (!findWelfareProgramById) throw new NotFoundException('Welfare Programs Not Found By ID');
 
+            const startDate = payload.program_start_date ? new Date(payload.program_start_date) : findWelfareProgramById.program_start_date;
+            const endDate = payload.program_end_date === undefined ? findWelfareProgramById.program_end_date : (payload.program_end_date ? new Date(payload.program_end_date) : null);
+            if (startDate && endDate && endDate < startDate) {
+                throw new BadRequestException('Program end date cannot be before start date');
+            }
+
             const response = await this.WelfareProgramModel.findByIdAndUpdate(id, {
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: payload.date_and_time ? CreateFormattedDateOnly(payload.date_and_time) : undefined,
                 program_name: payload.program_name,
                 program_types: payload.program_types,
                 number_of_beneficiaries: payload.number_of_beneficiaries,
                 financial_budget: payload.financial_budget,
                 program_start_date: payload.program_start_date,
-                program_start_date_formatted: CreateFormattedDateOnly(payload.program_start_date) ?? null,
+                program_start_date_formatted: payload.program_start_date ? CreateFormattedDateOnly(payload.program_start_date) : undefined,
                 program_end_date: payload.program_end_date,
-                program_end_date_formatted: CreateFormattedDateOnly(payload.program_end_date) ?? null,
+                program_end_date_formatted: payload.program_end_date === undefined ? undefined : CreateFormattedDateOnly(payload.program_end_date),
                 status: payload.status,
             }, { returnDocument: 'after', runValidators: true });
 

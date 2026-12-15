@@ -12,8 +12,8 @@ export class DonationsService {
     async create(payload: CreateDonationsDto, collected_by: string) {
         try {
             const response = await this.DonationModel.create({
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time),
                 donor_name: payload.donor_name,
                 donor_phone: payload.donor_phone,
                 amount: payload.amount,
@@ -94,8 +94,8 @@ export class DonationsService {
             if (!findDonationById) throw new NotFoundException('Donation Not Found By ID');
 
             const response = await this.DonationModel.findByIdAndUpdate(id, {
-                date_and_time: payload.date_and_time ?? null,
-                date_and_time_formatted: CreateFormattedDateOnly(payload.date_and_time) ?? null,
+                date_and_time: payload.date_and_time,
+                date_and_time_formatted: payload.date_and_time ? CreateFormattedDateOnly(payload.date_and_time) : undefined,
                 donor_name: payload.donor_name,
                 donor_phone: payload.donor_phone,
                 amount: payload.amount,

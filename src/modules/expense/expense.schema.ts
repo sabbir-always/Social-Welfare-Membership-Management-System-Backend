@@ -4,8 +4,8 @@ export type ExpenseDocument = HydratedDocument<Expense>;
 
 @Schema({ timestamps: true })
 export class Expense {
-    @Prop({ type: Date, required: true, default: Date.now })
-    date_and_time: Date | null;
+    @Prop({ type: Date, required: true })
+    date_and_time: Date;
 
     @Prop({ type: String, default: null })
     date_and_time_formatted: string | null;
@@ -22,7 +22,7 @@ export class Expense {
     @Prop({ type: String, required: true, enum: ['cash', 'bkash', 'nagad', 'bank', 'other'] })
     expense_method: 'cash' | 'bkash' | 'nagad' | 'bank' | 'other';
     
-    @Prop({ type: String, trim: true, maxlength: 500, default: null })
+    @Prop({ type: String, trim: true, maxlength: 200, default: null })
     notes: string | null;
 
     @Prop({ type: Types.ObjectId, ref: 'Authentication', default: null })

@@ -4,8 +4,8 @@ export type DonationsDocument = HydratedDocument<Donations>;
 
 @Schema({ timestamps: true })
 export class Donations {
-    @Prop({ type: Date, required: true, default: Date.now })
-    date_and_time: Date | null;
+    @Prop({ type: Date, required: true })
+    date_and_time: Date;
 
     @Prop({ type: String, default: null })
     date_and_time_formatted: string | null;
@@ -25,7 +25,7 @@ export class Donations {
     // @Prop({ type: String, enum: ['pending', 'completed', 'failed', 'refunded'], default: 'pending' })
     // status: 'pending' | 'completed' | 'failed' | 'refunded';
 
-    @Prop({ type: String, trim: true, maxlength: 500, default: null })
+    @Prop({ type: String, trim: true, maxlength: 200, default: null })
     notes: string | null;
 
     @Prop({ type: Types.ObjectId, ref: 'Authentication', default: null })

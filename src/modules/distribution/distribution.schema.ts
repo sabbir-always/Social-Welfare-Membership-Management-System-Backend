@@ -4,8 +4,8 @@ export type DistributionDocument = HydratedDocument<Distribution>;
 
 @Schema({ timestamps: true })
 export class Distribution {
-    @Prop({ type: Date, required: true, default: Date.now })
-    date_and_time: Date | null;
+    @Prop({ type: Date, required: true })
+    date_and_time: Date;
 
     @Prop({ type: String, default: null })
     date_and_time_formatted: string | null;
@@ -22,7 +22,7 @@ export class Distribution {
     @Prop({ type: String, enum: ['pending', 'distributed', 'cancelled'], default: 'pending' })
     status: 'pending' | 'distributed' | 'cancelled';
 
-    @Prop({ type: String, trim: true, maxlength: 500, default: null })
+    @Prop({ type: String, trim: true, maxlength: 200, default: null })
     notes: string | null;
 
     @Prop({ type: Types.ObjectId, ref: 'Authentication', default: null })
