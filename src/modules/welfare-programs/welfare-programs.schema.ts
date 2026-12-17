@@ -20,7 +20,7 @@ export class WelfarePrograms {
     number_of_beneficiaries: number;
 
     @Prop({ type: Number, min: 0, default: 0 })
-    financial_budget: number;
+    program_budget: number;
 
     @Prop({ type: Date, required: true })
     program_start_date: Date;

@@ -21,7 +21,7 @@ export class CreateWelfareProgramsDto {
 
     @Transform(({ value }) => (typeof value === 'string' && value.trim() !== '' ? Number(value) : value))
     @IsInt() @Min(0)
-    financial_budget: number;
+    program_budget: number;
 
     @IsNotEmpty() @IsDateString()
     program_start_date: string;
