@@ -25,21 +25,35 @@ export class DashboardService {
         try {
             const last30Days = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-            const [totalMembers, last30DaysMembers, totalBeneficiaries, last30DaysBeneficiaries] = await Promise.all([
+            const [totalUsers, totalMembers, last30DaysMembers, totalBeneficiaries, last30DaysBeneficiaries, totalPrograms, last30DaysPrograms, totalFeeCollectionAmount, totalDonationsAmount, totalExpenseAmount, totalProgramAmount] = await Promise.all([
+                this.AuthenticationModel.countDocuments(),
                 this.MembersModel.countDocuments(),
                 this.MembersModel.countDocuments({ createdAt: { $gte: last30Days } }),
                 this.BeneficiariesModel.countDocuments(),
                 this.BeneficiariesModel.countDocuments({ createdAt: { $gte: last30Days } }),
+                this.WelfareProgramModel.countDocuments(),
+                this.WelfareProgramModel.countDocuments({ createdAt: { $gte: last30Days } }),
+                this.FeeCollectionModel.aggregate([{ $group: { _id: null, total: { $sum: '$amount' } } }]),
+                this.DonationModel.aggregate([{ $group: { _id: null, total: { $sum: '$amount' } } }]),
+                this.ExpenseModel.aggregate([{ $group: { _id: null, total: { $sum: '$amount' } } }]),
+                this.WelfareProgramModel.aggregate([{ $group: { _id: null, total: { $sum: '$program_budget' } } }]),
             ]);
 
             return {
                 success: true,
                 message: "Dashboard Fetched Success",
                 payload: {
+                    total_users: totalUsers,
                     total_members: totalMembers,
                     last_30_days_members: last30DaysMembers,
                     total_beneficiaries: totalBeneficiaries,
                     last_30_days_beneficiaries: last30DaysBeneficiaries,
+                    total_programs: totalPrograms,
+                    last_30_days_programs: last30DaysPrograms,
+                    total_fees_amount: totalFeeCollectionAmount[0]?.total ?? 0,
+                    total_donations_amount: totalDonationsAmount[0]?.total ?? 0,
+                    total_expense_amount: totalExpenseAmount[0]?.total ?? 0,
+                    total_program_amount: totalProgramAmount[0]?.total ?? 0,
                 }
             }
 
