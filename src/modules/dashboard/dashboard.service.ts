@@ -36,7 +36,7 @@ export class DashboardService {
                 this.FeeCollectionModel.aggregate([{ $group: { _id: null, total: { $sum: '$amount' } } }]),
                 this.DonationModel.aggregate([{ $group: { _id: null, total: { $sum: '$amount' } } }]),
                 this.ExpenseModel.aggregate([{ $group: { _id: null, total: { $sum: '$amount' } } }]),
-                this.WelfareProgramModel.aggregate([{ $group: { _id: null, total: { $sum: '$program_budget' } } }]),
+                this.WelfareProgramModel.aggregate([{ $match: { status: { $nin: ['cancelled', 'planned'] } } }, { $group: { _id: null, total: { $sum: '$program_budget' } } }]),
             ]);
 
             return {
